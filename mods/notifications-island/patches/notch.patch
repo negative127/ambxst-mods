@@ -1,0 +1,13 @@
+diff --git a/modules/notch/Notch.qml b/modules/notch/Notch.qml
+index 5f206ed..4ce8660 100644
+--- a/modules/notch/Notch.qml
++++ b/modules/notch/Notch.qml
+@@ -42,7 +42,7 @@ Item {
+ 
+     // Screen-specific visibility properties passed from parent
+     property var visibilities
+-    readonly property bool screenNotchOpen: visibilities ? (visibilities.launcher || visibilities.dashboard || visibilities.powermenu || visibilities.tools) : false
++    readonly property bool screenNotchOpen: visibilities ? (visibilities.launcher || visibilities.dashboard || visibilities.powermenu || visibilities.tools || visibilities.notifications) : false
+     // roadie: NotchContent overrides this with its per-screen routing.
+     property bool hasActiveNotifications: Notifications.popupList.length > 0
+ 

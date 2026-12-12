@@ -1,0 +1,83 @@
+diff --git a/modules/widgets/dashboard/wallpapers/FilterBar.qml b/modules/widgets/dashboard/wallpapers/FilterBar.qml
+index b60e1002..91e068b1 100644
+--- a/modules/widgets/dashboard/wallpapers/FilterBar.qml
++++ b/modules/widgets/dashboard/wallpapers/FilterBar.qml
+@@ -342,11 +342,11 @@ FocusScope {
+         }
+     }
+ 
+-    ScrollBar {
++    StyledScrollBar {
+         id: scrollBar
+         anchors.top: flickable.bottom
+         anchors.topMargin: 4
+-        Layout.preferredHeight: 4
++        Layout.preferredHeight: 8
+         width: flickable.width
+         height: implicitHeight
+         orientation: Qt.Horizontal
+@@ -355,20 +355,6 @@ FocusScope {
+         position: flickable.contentX / flickable.contentWidth
+         size: flickable.width / flickable.contentWidth
+ 
+-        background: Rectangle {
+-            implicitWidth: 4
+-            implicitHeight: 4
+-            color: Colors.surface
+-            radius: Styling.radius(0)
+-        }
+-
+-        contentItem: Rectangle {
+-            implicitWidth: 4
+-            implicitHeight: 4
+-            color: Styling.srItem("overprimary")
+-            radius: Styling.radius(0)
+-        }
+-
+         onPressedChanged: {
+             scrollBarPressed = pressed;
+         }
+diff --git a/modules/widgets/dashboard/wallpapers/SchemeSelector.qml b/modules/widgets/dashboard/wallpapers/SchemeSelector.qml
+index ae9b7efb..b19605e5 100644
+--- a/modules/widgets/dashboard/wallpapers/SchemeSelector.qml
++++ b/modules/widgets/dashboard/wallpapers/SchemeSelector.qml
+@@ -473,8 +473,8 @@ Item {
+                     }
+                 }
+ 
+-                ScrollBar {
+-                    Layout.preferredWidth: 8
++                StyledScrollBar {
++                    Layout.preferredWidth: 10
+                     Layout.preferredHeight: schemeListExpanded ? (40 * 3) - 32 : 0
+                     Layout.alignment: Qt.AlignVCenter
+                     orientation: Qt.Vertical
+@@ -483,16 +483,6 @@ Item {
+                     position: schemeListView.contentY / schemeListView.contentHeight
+                     size: schemeListView.height / schemeListView.contentHeight
+ 
+-                    background: Rectangle {
+-                        color: Colors.background
+-                        radius: Styling.radius(0)
+-                    }
+-
+-                    contentItem: StyledRect {
+-                        variant: "primary"
+-                        radius: Styling.radius(0)
+-                    }
+-
+                     onPressedChanged: {
+                         scrollBarPressed = pressed;
+                     }
+diff --git a/modules/widgets/dashboard/wallpapers/WallpapersTab.qml b/modules/widgets/dashboard/wallpapers/WallpapersTab.qml
+index 195fd45f..bf3c2820 100644
+--- a/modules/widgets/dashboard/wallpapers/WallpapersTab.qml
++++ b/modules/widgets/dashboard/wallpapers/WallpapersTab.qml
+@@ -848,6 +848,7 @@ FocusScope {
+ 
+             GridView {
+                 id: wallpaperGrid
++                ScrollBar.vertical: StyledScrollBar { rightPadding: 6 }
+                 anchors.fill: parent
+                 anchors.margins: -wallpapersTabRoot.wallpaperMargin
+                 cellWidth: wallpaperGridContainer.cellSize

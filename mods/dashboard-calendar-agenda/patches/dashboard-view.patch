@@ -1,0 +1,13 @@
+diff --git a/modules/widgets/dashboard/DashboardView.qml b/modules/widgets/dashboard/DashboardView.qml
+index 9ec7030..0cda6b1 100644
+--- a/modules/widgets/dashboard/DashboardView.qml
++++ b/modules/widgets/dashboard/DashboardView.qml
+@@ -5,7 +5,7 @@ import qs.modules.services
+ Item {
+     id: root
+ 
+-    implicitWidth: 900
++    implicitWidth: 960
+     implicitHeight: 56 + 48 * 6
+     property string screenName: ""
+ 

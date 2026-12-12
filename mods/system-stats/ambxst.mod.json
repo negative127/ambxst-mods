@@ -1,0 +1,36 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Axenide/Ambxst/main/docs/mods/manifest.schema.json",
+  "manifestVersion": 1,
+  "id": "negative.system-stats",
+  "name": "System Stats Pill",
+  "version": "1.1.1",
+  "description": "Displays real-time configurable CPU, RAM, and Swap usage in a sleek pill on the bar to the left of the system tray.",
+  "license": "MIT",
+  "author": "negative",
+  "compatibility": {
+    "api": 1,
+    "ambxst": ">=1.3.0 <2.0.0"
+  },
+  "permissions": [
+    "Reads /proc/stat and /proc/meminfo to display hardware utilization"
+  ],
+  "settings": {
+    "schema": "settings.json"
+  },
+  "operations": [
+    {
+      "type": "overlay",
+      "source": "payload/modules/services/SystemStatsService.qml",
+      "target": "modules/services/SystemStatsService.qml"
+    },
+    {
+      "type": "overlay",
+      "source": "payload/modules/bar/SystemStatsPill.qml",
+      "target": "modules/bar/SystemStatsPill.qml"
+    },
+    {
+      "type": "patch",
+      "source": "patches/bar-content.patch"
+    }
+  ]
+}

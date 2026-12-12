@@ -1,0 +1,24 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Axenide/Ambxst/dev/docs/mods/manifest.schema.json",
+  "manifestVersion": 1,
+  "id": "negative.skwd-wall-init",
+  "name": "SkwdWall Startup Init",
+  "version": "1.0.0",
+  "description": "Forces SkwdWall singleton initialization at shell startup so skwd-wall transitions work immediately without opening wallpaper settings first.",
+  "license": "MIT",
+  "author": "negative",
+  "compatibility": {
+    "api": 1,
+    "ambxst": ">=1.3.0 <2.0.0"
+  },
+  "dependencies": [
+    "drpezzer.ambxst-skwd-wall"
+  ],
+  "permissions": [],
+  "operations": [
+    {
+      "type": "patch",
+      "source": "patches/shell-init.patch"
+    }
+  ]
+}

@@ -1,0 +1,235 @@
+diff --git a/modules/notch/Notch.qml b/modules/notch/Notch.qml
+index 28e30cf..ac67bc6 100644
+--- a/modules/notch/Notch.qml
++++ b/modules/notch/Notch.qml
+@@ -22,21 +22,30 @@ Item {
+     property Component notificationViewComponent
+     property var stackView: stackViewInternal
+     property bool isExpanded: stackViewInternal.depth > 1
++    property bool revealed: true
+     property bool parentHovered: false
+     property bool isHovered: false
+ 
++    onRevealedChanged: {
++        if (!revealed)
++            isHovered = false;
++        updateChildHover();
++    }
+     onParentHoveredChanged: updateChildHover()
+     onIsHoveredChanged: updateChildHover()
+ 
+     function updateChildHover() {
+         if (stackViewInternal.currentItem) {
+-            const h = isHovered || parentHovered;
++            const h = notchContainer.revealed && ((notchHoverHandler.enabled && isHovered) || parentHovered);
+             if (stackViewInternal.currentItem.hasOwnProperty("notchHovered")) {
+                 stackViewInternal.currentItem.notchHovered = h;
+             }
+             if (stackViewInternal.currentItem.hasOwnProperty("parentHoverActive")) {
+                 stackViewInternal.currentItem.parentHoverActive = h;
+             }
++            if (stackViewInternal.currentItem.hasOwnProperty("notchRevealed")) {
++                stackViewInternal.currentItem.notchRevealed = notchContainer.revealed;
++            }
+         }
+     }
+ 
+@@ -296,10 +305,15 @@ Item {
+         // HoverHandler para detectar hover sin bloquear eventos
+         HoverHandler {
+             id: notchHoverHandler
+-            enabled: true
++            enabled: notchContainer.revealed && !stackViewInternal.busy && !FocusGrabManager.hasActiveGrab
++
++            onEnabledChanged: {
++                if (!enabled)
++                    isHovered = false;
++            }
+ 
+             onHoveredChanged: {
+-                isHovered = hovered;
++                isHovered = enabled && hovered;
+             }
+         }
+ 
+@@ -340,10 +354,21 @@ Item {
+                 anchors.margins: screenNotchOpen ? 16 : 0
+                 initialItem: defaultViewComponent
+ 
++                function syncCurrentItemSize() {
++                    if (currentItem && width > 0 && height > 0 && (currentItem.width !== width || currentItem.height !== height)) {
++                        currentItem.width = width;
++                        currentItem.height = height;
++                    }
++                }
++
+                 onCurrentItemChanged: {
++                    syncCurrentItemSize();
+                     notchContainer.updateChildHover();
+                 }
+ 
++                onWidthChanged: syncCurrentItemSize()
++                onHeightChanged: syncCurrentItemSize()
++
+                 Component.onCompleted: {
+                     isShowingDefault = true;
+                     isShowingNotifications = false;
+@@ -354,6 +379,9 @@ Item {
+                     if (busy) {
+                         stackContainer.transitionBlur = 1.0;
+                         blurTransitionAnimation.start();
++                    } else {
++                        syncCurrentItemSize();
++                        notchContainer.updateChildHover();
+                     }
+                 }
+ 
+diff --git a/modules/notch/NotchContent.qml b/modules/notch/NotchContent.qml
+index b9092cf..95153d7 100644
+--- a/modules/notch/NotchContent.qml
++++ b/modules/notch/NotchContent.qml
+@@ -86,5 +86,5 @@ Item {
+ 
+     // Track if mouse is over any notch-related area
+-    readonly property bool isMouseOverNotch: notchMouseAreaHover.hovered || notchRegionHover.hovered
++    readonly property bool isMouseOverNotch: (notchMouseAreaHover.enabled && notchMouseAreaHover.hovered) || (notchRegionHover.enabled && notchRegionHover.hovered)
+ 
+     // Reveal logic:
+@@ -93,11 +93,20 @@ Item {
+         // UNLESS notch and bar are on same side (e.g. both top), then keepHidden is IGNORED for sync consistency
+         if (((Config.notch && Config.notch.keepHidden !== undefined) ? Config.notch.keepHidden : false) && barPosition !== notchPosition) {
++            if (activeWindowFullscreen) {
++                if (!(Config.bar && Config.bar.availableOnFullscreen !== undefined ? Config.bar.availableOnFullscreen : false)) {
++                    return screenNotchOpen;
++                }
++                return screenNotchOpen || hasActiveNotifications;
++            }
+             return (screenNotchOpen || hasActiveNotifications || ((Config.notch?.hoverToReveal ?? true) && hoverActive) || barHoverActive);
+         }
+ 
+-        // If fullscreen and bar is NOT available on fullscreen, hard-hide the notch too
+-        // This prevents barHoverActive from leaking through when the bar itself is hidden
+-        if (activeWindowFullscreen && !(Config.bar && Config.bar.availableOnFullscreen !== undefined ? Config.bar.availableOnFullscreen : false)) {
+-            return false;
++        // On a monitor covered by a fullscreen window, pointer hover must never
++        // reveal the notch; only explicit opens (and notifications when allowed) count.
++        if (activeWindowFullscreen) {
++            if (!(Config.bar && Config.bar.availableOnFullscreen !== undefined ? Config.bar.availableOnFullscreen : false)) {
++                return screenNotchOpen;
++            }
++            return screenNotchOpen || hasActiveNotifications;
+         }
+ 
+@@ -106,5 +115,4 @@ Item {
+         
+         // Show on interaction (hover, open, notifications)
+-        // This works even in fullscreen, ensuring hover always works
+         if (screenNotchOpen || hasActiveNotifications || ((Config.notch?.hoverToReveal ?? true) && hoverActive) || barHoverActive) {
+             return true;
+@@ -126,4 +134,11 @@ Item {
+     }
+ 
++    onActiveWindowFullscreenChanged: {
++        if (activeWindowFullscreen) {
++            hideDelayTimer.stop();
++            hoverActive = false;
++        }
++    }
++
+     // Watch for mouse state changes
+     onIsMouseOverNotchChanged: {
+@@ -218,5 +233,5 @@ Item {
+         HoverHandler {
+             id: notchMouseAreaHover
+-            enabled: true
++            enabled: !root.activeWindowFullscreen && !FocusGrabManager.hasActiveGrab
+         }
+     }
+@@ -234,5 +249,5 @@ Item {
+         HoverHandler {
+             id: notchRegionHover
+-            enabled: true
++            enabled: root.reveal && !root.activeWindowFullscreen && !FocusGrabManager.hasActiveGrab
+         }
+ 
+@@ -292,4 +307,5 @@ Item {
+                 // layer.effect: Shadow {}
+ 
++                revealed: root.reveal
+                 defaultViewComponent: defaultViewComponent
+                 launcherViewComponent: null
+@@ -439,4 +455,10 @@ Item {
+             var changed = false;
+             if (target && view.currentItem !== target) {
++                // Never push/replace a persistent item while StackView is mid-transition:
++                // re-pushing an exiting item corrupts QQuickStackView's size tracking for it.
++                // Closing via pop() below still interrupts mid-push, and onBusyChanged
++                // re-runs syncNotchStack() as soon as the active transition finishes.
++                if (view.busy)
++                    return;
+                 // Replace when something is already pushed so depth never
+                 // grows past 2 — a single pop always returns to default.
+diff --git a/modules/notch/NotchNotificationView.qml b/modules/notch/NotchNotificationView.qml
+index ad4028a..771a75d 100644
+--- a/modules/notch/NotchNotificationView.qml
++++ b/modules/notch/NotchNotificationView.qml
+@@ -156,7 +156,9 @@ Item {
+             if (notificationStack.depth > 0) {
+                 notificationStack.clear(StackView.Immediate);
+             }
+-            // Resetear contadores
++            // Resetear estado de navegación y contadores
++            navigationHoverTimer.stop();
++            root.isNavigating = false;
+             timestampUpdateCounter = 0;
+         }
+     }
+diff --git a/modules/shell/UnifiedShellPanel.qml b/modules/shell/UnifiedShellPanel.qml
+index 786c98e..3e8a937 100644
+--- a/modules/shell/UnifiedShellPanel.qml
++++ b/modules/shell/UnifiedShellPanel.qml
+@@ -187,7 +187,7 @@ PanelWindow {
+         id: visualContent
+         anchors.fill: parent
+ 
+-        layer.enabled: true
++        layer.enabled: Config.themeReady && Config.theme.shadowOpacity > 0
+         layer.effect: Shadow {}
+ 
+         ScreenFrameContent {
+diff --git a/modules/widgets/defaultview/DefaultView.qml b/modules/widgets/defaultview/DefaultView.qml
+index c75a7ad..4fccff6 100644
+--- a/modules/widgets/defaultview/DefaultView.qml
++++ b/modules/widgets/defaultview/DefaultView.qml
+@@ -19,19 +19,30 @@ Item {
+     // State
+     readonly property bool hasActiveNotifications: Notifications.popupList.length > 0
+     readonly property var activePlayer: MprisController.activePlayer
++    property bool notchRevealed: true
+     property bool notchHovered: false
+     property bool parentHoverActive: false
+     property bool isNavigating: false
+ 
++    onVisibleChanged: {
++        if (!visible)
++            isNavigating = false;
++    }
++    onNotchRevealedChanged: {
++        if (!notchRevealed)
++            isNavigating = false;
++    }
++
+     // Position detection
+     readonly property string notchPosition: Config.notchPosition ?? "top"
+     readonly property bool isBottom: notchPosition === "bottom"
+ 
+     HoverHandler {
+         id: contentHoverHandler
++        enabled: root.visible && root.notchRevealed && !FocusGrabManager.hasActiveGrab
+     }
+ 
+-    readonly property bool expandedState: contentHoverHandler.hovered || notchHovered || parentHoverActive || isNavigating || Visibilities.playerMenuOpen
++    readonly property bool expandedState: (contentHoverHandler.enabled && contentHoverHandler.hovered) || (root.visible && root.notchRevealed && (notchHovered || parentHoverActive)) || isNavigating || Visibilities.playerMenuOpen
+ 
+     property bool mediaHoverExpanded: false
+ 

@@ -1,0 +1,21 @@
+diff --git a/modules/services/Visibilities.qml b/modules/services/Visibilities.qml
+index ee97b09..e97962e 100644
+--- a/modules/services/Visibilities.qml
++++ b/modules/services/Visibilities.qml
+@@ -19,7 +19,7 @@ Singleton {
+     property string lastFocusedScreen: ""
+     property var contextMenu: null
+     property bool playerMenuOpen: false
+-    readonly property var moduleNames: ["launcher", "dashboard", "overview", "powermenu", "tools", "presets"]
++    readonly property var moduleNames: ["launcher", "dashboard", "overview", "powermenu", "tools", "presets", "notifications"]
+ 
+     // BarPopup registry keyed by groupId. Each entry is a list of
+     // currently-open BarPopup instances belonging to that group.
+@@ -210,6 +210,7 @@ Singleton {
+             property bool powermenu: false
+             property bool tools: false
+             property bool presets: false
++            property bool notifications: false
+         }
+     }
+ 

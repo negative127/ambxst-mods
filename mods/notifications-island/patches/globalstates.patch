@@ -1,0 +1,29 @@
+diff --git a/modules/globals/GlobalStates.qml b/modules/globals/GlobalStates.qml
+index bdfb72a..08310e6 100644
+--- a/modules/globals/GlobalStates.qml
++++ b/modules/globals/GlobalStates.qml
+@@ -328,9 +328,14 @@ Singleton {
+         return active ? active.presets : false;
+     }
+ 
++    function getActiveNotifications() {
++        let active = Visibilities.getForActive();
++        return active ? active.notifications : false;
++    }
++
+     function getActiveNotchOpen() {
+         let active = Visibilities.getForActive();
+-        return active ? (active.launcher || active.dashboard || active.overview) : false;
++        return active ? (active.launcher || active.dashboard || active.overview || active.notifications) : false;
+     }
+ 
+     // Legacy properties for backward compatibility - use active screen
+@@ -339,6 +344,8 @@ Singleton {
+     readonly property bool presetsOpen: getActivePresets()
+     readonly property bool launcherOpen: getActiveLauncher()
+     readonly property bool dashboardOpen: getActiveDashboard()
++    readonly property bool notificationsOpen: getActiveNotifications()
++    property bool notificationsOpenedFromDashboard: false
+ 
+     // Lockscreen state
+     property bool lockscreenVisible: false

@@ -1,0 +1,65 @@
+diff --git a/modules/widgets/defaultview/NotificationIndicator.qml b/modules/widgets/defaultview/NotificationIndicator.qml
+index a8a61a8..c01955e 100644
+--- a/modules/widgets/defaultview/NotificationIndicator.qml
++++ b/modules/widgets/defaultview/NotificationIndicator.qml
+@@ -1,6 +1,8 @@
+ import QtQuick
+ import qs.modules.theme
+ import qs.modules.services
++import qs.modules.globals
++import qs.modules.components
+ import qs.config
+ 
+ Item {
+@@ -70,12 +72,49 @@ Item {
+                 onHoveredChanged: root.hovered = hovered
+             }
+ 
+-            TapHandler {
+-                onTapped: Notifications.silent = !Notifications.silent
++            MouseArea {
++                id: bellMouseArea
++                anchors.fill: parent
++                anchors.margins: -4
++                acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
++                hoverEnabled: true
++                cursorShape: Qt.PointingHandCursor
++                onClicked: mouse => {
++                    if (mouse.button === Qt.LeftButton) {
++                        GlobalStates.notificationsOpenedFromDashboard = false;
++                        GlobalShortcuts.toggleSimpleModule("notifications");
++                    } else {
++                        Notifications.silent = !Notifications.silent;
++                    }
++                }
++
++                StyledToolTip {
++                    visible: bellMouseArea.containsMouse
++                    tooltipText: {
++                        if (Notifications.silent)
++                            return "Do Not Disturb · Left-click: Open · Right-click: Unmute";
++                        const n = Notifications.list.length;
++                        return (n > 0 ? n + " notification" + (n === 1 ? "" : "s") : "No notifications") + " · Left-click: Open · Right-click: DND";
++                    }
++                }
+             }
+         }
+     }
+ 
++    Binding {
++        target: iconText
++        property: "color"
++        value: {
++            if (root.hovered || bellMouseArea.containsMouse)
++                return (Notifications.list.length > 0 && !Notifications.silent) ? Colors.primaryFixed : Styling.srItem("overprimary");
++            if (Notifications.silent)
++                return Colors.outline;
++            if (Notifications.list.length > 0)
++                return Colors.primary;
++            return Colors.overBackground;
++        }
++    }
++
+     Connections {
+         target: Notifications
+         function onPopupListChanged() {

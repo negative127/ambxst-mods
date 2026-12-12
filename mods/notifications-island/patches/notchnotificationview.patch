@@ -1,0 +1,50 @@
+diff --git a/modules/notch/NotchNotificationView.qml b/modules/notch/NotchNotificationView.qml
+index ad4028a..7411d00 100644
+--- a/modules/notch/NotchNotificationView.qml
++++ b/modules/notch/NotchNotificationView.qml
+@@ -55,14 +55,14 @@ Item {
+         }
+     }
+ 
+-    // MouseArea para scroll y middle-click
++    // MouseArea para click (abrir panel), scroll y middle-click (descartar)
+     MouseArea {
+         id: mouseArea
+         anchors.fill: parent
+-        hoverEnabled: false
+-        acceptedButtons: Qt.MiddleButton
+-        propagateComposedEvents: true
+-        z: 50
++        hoverEnabled: true
++        acceptedButtons: Qt.LeftButton | Qt.MiddleButton
++        cursorShape: Qt.PointingHandCursor
++        z: -1
+ 
+         // Navegación con rueda del ratón cuando hay múltiples notificaciones
+         onWheel: wheel => {
+@@ -77,7 +77,7 @@ Item {
+             }
+         }
+ 
+-        // Middle-click para descartar notificación
++        // Middle-click para descartar; Left-click abre el centro de notificaciones
+         onPressed: mouse => {
+             if (mouse.button === Qt.MiddleButton && currentNotification) {
+                 if (Notifications.popupList.length > 1) {
+@@ -85,8 +85,15 @@ Item {
+                     navigationHoverTimer.restart();
+                 }
+                 Notifications.discardNotification(currentNotification.id);
++                mouse.accepted = true;
++            }
++        }
++
++        onClicked: mouse => {
++            if (mouse.button === Qt.LeftButton) {
++                GlobalStates.notificationsOpenedFromDashboard = false;
++                Visibilities.setActiveModule("notifications");
+             }
+-            mouse.accepted = false;
+         }
+     }
+ 

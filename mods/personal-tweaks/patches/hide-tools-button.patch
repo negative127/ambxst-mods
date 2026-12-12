@@ -1,0 +1,8 @@
+--- a/modules/bar/ToolsButton.qml
++++ b/modules/bar/ToolsButton.qml
+@@ -6,4 +6,5 @@ import qs.modules.services
+ 
+ ToggleButton {
+     id: toolsButton
++    visible: false
+     buttonIcon: Icons.toolbox

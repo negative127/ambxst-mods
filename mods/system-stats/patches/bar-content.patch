@@ -1,0 +1,32 @@
+--- a/modules/bar/BarContent.qml
++++ b/modules/bar/BarContent.qml
+@@ -522,6 +522,14 @@ Item {
+                             enableShadow: root.shadowsEnabled
+                         }
+ 
++                        Bar.SystemStatsPill {
++                            id: systemStatsPill
++                            bar: root
++                            layerEnabled: root.shadowsEnabled
++                            startRadius: root.innerRadius
++                            endRadius: root.innerRadius
++                        }
++
+                         SysTray {
+                             bar: root
+                             enableShadow: root.shadowsEnabled
+@@ -578,6 +586,14 @@ Item {
+                             enableShadow: root.shadowsEnabled
+                         }
+ 
++                        Bar.SystemStatsPill {
++                            id: systemStatsPillVert
++                            bar: root
++                            layerEnabled: root.shadowsEnabled
++                            startRadius: root.innerRadius
++                            endRadius: root.innerRadius
++                        }
++
+                         SysTray {
+                             bar: root
+                             enableShadow: root.shadowsEnabled

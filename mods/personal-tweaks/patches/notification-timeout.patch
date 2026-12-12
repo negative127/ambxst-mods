@@ -1,0 +1,62 @@
+diff --git a/modules/services/Notifications.qml b/modules/services/Notifications.qml
+--- a/modules/services/Notifications.qml
++++ b/modules/services/Notifications.qml
+@@ -35,16 +35,26 @@
+ 
+     component NotifTimer: QtObject {
+         required property int id
++        property int interval: 2000
++        property Timer _timer: Timer {
++            interval: parent.interval
++            repeat: false
++            running: true
++            onTriggered: root.timeoutNotification(id)
++        }
+ 
+         function pause() {
++            _timer.stop();
+             root.call("Notification.Pause", {id: id});
+         }
+ 
+         function resume() {
++            _timer.restart();
+             root.call("Notification.Resume", {id: id});
+         }
+ 
+         function stop() {
++            _timer.stop();
+             root.call("Notification.Dismiss", {id: id});
+         }
+     }
+@@ -165,8 +175,11 @@
+         notification.ownerToken = raw.ownerToken || "";
+         notification.localActionHandlers = root.pendingActionHandlers[notification.ownerToken] || notification.localActionHandlers || {};
+         notification.popup = popupOverride === undefined ? !!raw.popup : popupOverride;
+-        if (!notification.timer && notification.popup)
+-            notification.timer = notifTimerComponent.createObject(root, {id: notification.id});
++        if (!notification.timer && notification.popup) {
++            const exp = Number(raw.expireTimeout);
++            const timeoutMs = (exp > 0 && exp < 5000) ? exp : 2000;
++            notification.timer = notifTimerComponent.createObject(root, {id: notification.id, interval: timeoutMs});
++        }
+         if (!notification.popup && notification.timer) {
+             notification.timer.destroy();
+             notification.timer = null;
+@@ -295,7 +308,7 @@
+             body: options.body || "",
+             image: options.image || "",
+             urgency: urgency === NotificationUrgency.Critical ? "critical" : urgency === 0 ? "low" : "normal",
+-            expireTimeout: Number(options.expireTimeout) > 0 ? Number(options.expireTimeout) : 5000,
++            expireTimeout: Number(options.expireTimeout) > 0 ? Number(options.expireTimeout) : 2000,
+             historyPriority: Number(options.historyPriority) || 0,
+             replaceKey: options.replaceKey || "",
+             ownerToken: ownerToken,
+@@ -448,7 +461,7 @@
+             body: data.body || "",
+             image: data.image || "",
+             urgency: data.urgency || "normal",
+-            expireTimeout: Number(data.expireTimeout) > 0 ? Number(data.expireTimeout) : 5000,
++            expireTimeout: Number(data.expireTimeout) > 0 ? Number(data.expireTimeout) : 2000,
+             replaceKey: data.replaceKey || "",
+             actions: actions,
+             actionHandlers: actionHandlers

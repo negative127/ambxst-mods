@@ -1,0 +1,10 @@
+--- a/modules/widgets/dashboard/controls/SettingsIndex.qml
++++ b/modules/widgets/dashboard/controls/SettingsIndex.qml
+@@ -74,7 +74,6 @@
+         { label: I18n.t("settings.binds.emoji"), keywords: "picker shortcut super period", section: 5, subSection: "", subLabel: I18n.t("settings.binds") + " > " + I18n.t("settings.ambxst"), icon: Icons.keyboard, isIcon: true },
+         { label: I18n.t("settings.binds.tmux"), keywords: "terminal shortcut", section: 5, subSection: "", subLabel: I18n.t("settings.binds") + " > " + I18n.t("settings.ambxst"), icon: Icons.keyboard, isIcon: true },
+         { label: I18n.t("settings.binds.wallpapers"), keywords: "background shortcut super comma", section: 5, subSection: "", subLabel: I18n.t("settings.binds") + " > " + I18n.t("settings.ambxst"), icon: Icons.keyboard, isIcon: true },
+-        { label: I18n.t("settings.binds.assistant"), keywords: "ai help shortcut", section: 5, subSection: "", subLabel: I18n.t("settings.binds") + " > " + I18n.t("settings.ambxst"), icon: Icons.keyboard, isIcon: true },
+         { label: I18n.t("settings.binds.notes"), keywords: "note shortcut super n", section: 5, subSection: "", subLabel: I18n.t("settings.binds") + " > " + I18n.t("settings.ambxst"), icon: Icons.keyboard, isIcon: true },
+         { label: I18n.t("settings.binds.overview"), keywords: "workspace shortcut super tab", section: 5, subSection: "", subLabel: I18n.t("settings.binds") + " > " + I18n.t("settings.ambxst"), icon: Icons.keyboard, isIcon: true },
+         { label: I18n.t("settings.binds.powermenu"), keywords: "logout shutdown shortcut super escape", section: 5, subSection: "", subLabel: I18n.t("settings.binds") + " > " + I18n.t("settings.ambxst"), icon: Icons.power, isIcon: true },

@@ -1,0 +1,82 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Axenide/Ambxst/main/docs/mods/settings.schema.json",
+  "version": 1,
+  "fields": [
+    {
+      "key": "blurAmount",
+      "label": "Background Blur",
+      "description": "Wallpaper blur strength behind the lockscreen (0.0 keeps wallpaper sharp, 1.0 applies full blur).",
+      "type": "number",
+      "default": 0.36,
+      "minimum": 0.0,
+      "maximum": 1.0
+    },
+    {
+      "key": "dimOpacity",
+      "label": "Scrim Darkness",
+      "description": "Base darkness of the subtle edge-weighted vignette scrim over the wallpaper.",
+      "type": "number",
+      "default": 0.28,
+      "minimum": 0.0,
+      "maximum": 0.85
+    },
+    {
+      "key": "surfaceOpacity",
+      "label": "Pill Darkness",
+      "description": "Dark tint opacity over the frosted pass-through vibrancy backdrop inside pills and cards (lower lets more background light pass through).",
+      "type": "number",
+      "default": 0.45,
+      "minimum": 0.15,
+      "maximum": 0.90
+    },
+    {
+      "key": "clockFont",
+      "label": "Clock Font",
+      "description": "Typography family used for the large centered clock numerals.",
+      "type": "enum",
+      "default": "theme",
+      "options": [
+        { "label": "Theme / Notch Font (Roboto Condensed)", "value": "theme" },
+        { "label": "Roboto", "value": "roboto" },
+        { "label": "Adwaita Sans", "value": "sans" },
+        { "label": "Mono Font", "value": "mono" }
+      ]
+    },
+    {
+      "key": "shapeStyle",
+      "label": "Widget Shape",
+      "description": "Unify every lockscreen container as concentric soft-cornered cards (matching Ambxst panels) or full half-height stadium pills with circular controls.",
+      "type": "enum",
+      "default": "cards",
+      "options": [
+        { "label": "Soft-Cornered Cards", "value": "cards" },
+        { "label": "Full Stadium Pills", "value": "pills" }
+      ]
+    },
+    {
+      "key": "showSeconds",
+      "label": "Show Seconds",
+      "description": "Display live seconds next to the hero clock.",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "key": "mediaPosition",
+      "label": "Media Card Placement",
+      "description": "Compare stacking Now Playing above the centered auth bar vs placing it in the bottom-left corner.",
+      "type": "enum",
+      "default": "stacked",
+      "options": [
+        { "label": "Stacked Above Auth (Center)", "value": "stacked" },
+        { "label": "Bottom-Left Corner", "value": "corner" }
+      ]
+    },
+    {
+      "key": "confirmPowerActions",
+      "label": "Confirm Power Actions",
+      "description": "Require a second confirmation click for Suspend, Reboot, and Power Off buttons.",
+      "type": "boolean",
+      "default": true
+    }
+  ]
+}

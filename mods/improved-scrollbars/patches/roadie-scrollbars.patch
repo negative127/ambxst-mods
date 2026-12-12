@@ -1,0 +1,25 @@
+diff --git a/modules/widgets/dashboard/audio/AudioTab.qml b/modules/widgets/dashboard/audio/AudioTab.qml
+--- a/modules/widgets/dashboard/audio/AudioTab.qml
++++ b/modules/widgets/dashboard/audio/AudioTab.qml
+@@ -165,9 +165,7 @@
+             clip: true
+             boundsBehavior: Flickable.StopAtBounds
+ 
+-            ScrollBar.vertical: ScrollBar {
+-                policy: flickable.contentHeight > flickable.height ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff
+-            }
++            ScrollBar.vertical: StyledScrollBar {}
+ 
+             ColumnLayout {
+                 id: column
+diff --git a/modules/widgets/dashboard/controls/RoadiePanel.qml b/modules/widgets/dashboard/controls/RoadiePanel.qml
+--- a/modules/widgets/dashboard/controls/RoadiePanel.qml
++++ b/modules/widgets/dashboard/controls/RoadiePanel.qml
+@@ -468,6 +468,7 @@
+     Flickable {
+         id: mainFlickable
+         anchors.fill: parent
++        ScrollBar.vertical: StyledScrollBar {}
+         contentHeight: mainColumn.implicitHeight + 16
+         clip: true
+         boundsBehavior: Flickable.StopAtBounds

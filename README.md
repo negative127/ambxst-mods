@@ -1,40 +1,34 @@
-# Ambxst Mods
+# ambxst-mods
 
-A collection of mods for [Ambxst](https://github.com/Axenide/Ambxst) (applied through Ambxst's native mod manager) 
+just personal tweaks, fixes, and random stuff i made for my own [Ambxst](https://github.com/Axenide/Ambxst) setup. mostly keeping this here as a backup and so `ambxst mods` has somewhere clean to pull from. a lot of this assumes my config and other installed mods, so check the patches before using anything.
 
----
+## mods
 
-## Available Packages
+**fixes**
+- [`notch-fixes`](mods/notch-fixes): notch fullscreen/hover state cleanup, shadow opacity gating, StackView/launcher sizing fixes, and quick-control active hover contrast
+- [`capture-fixes`](mods/capture-fixes): fixes rapid screenshot / Google Lens re-trigger deadlocks and screenrecord focus leaks onto special workspaces
+- [`clipboard-fix`](mods/clipboard-fix): clipboard click-to-copy fixes, preview open/drag actions, selection bounds, and list jitter
+- [`skwd-wall-init`](mods/skwd-wall-init): forces `SkwdWall` init on startup so transitions work right away
 
-| Package | Name | Version | Description |
-| :--- | :--- | :--- | :--- |
-| [`improved-launcher`](packages/improved-launcher) | Improved Launcher | `v1.1.0` | Smart multi-provider search enhancements for the application launcher: inline math & unit evaluation via `qalc`, GUI calculator bridge, terminal command execution, and fallback web search. |
-| [`clipboard-fix`](packages/clipboard-fix) | Clipboard Fix | `v1.0.0` | Fixes click-to-copy reliability, restores preview panel Open and Drag actions, and corrects selected item highlight bounds and list jitter. |
-| [`screenshot-fix`](packages/screenshot-fix) | Screenshot Tool Fix | `v1.0.0` | Fixes screenshot overlay freeze and deadlock on rapid re-triggers (`SUPER + SHIFT + S`). |
-| [`lenovo-conservation`](packages/lenovo-conservation) | Lenovo Conservation Mode | `v1.0.0` | Adds a toggle for Lenovo Battery Conservation Mode to the top bar battery menu. |
+**ui / utils**
+- [`improved-launcher`](mods/improved-launcher): inline `qalc` math/units, calculator bridge, terminal run, and web search in the launcher
+- [`improved-scrollbars`](mods/improved-scrollbars): styled scrollbars with smoother wheel/trackpad scrolling across panels
+- [`editorial-lockscreen`](mods/editorial-lockscreen): custom lockscreen layout and unlock transition
+- [`system-stats`](mods/system-stats): cpu / ram / swap pill in the bar
+- [`notifications-island`](mods/notifications-island): notification center view in the notch (needs `drpezzer.roadie`)
+- [`dashboard-calendar-agenda`](mods/dashboard-calendar-agenda): Control Centre calendar agenda panel (needs `community.calendar-integration`)
+- [`notification-sound`](mods/notification-sound): plays a sound when notifications pop up
+- [`audio-stream-follow`](mods/audio-stream-follow): moves active streams when switching the default audio device
+- [`smooth-brightness`](mods/smooth-brightness): smoother brightness steps via `brightnessctl`
+- [`lenovo-conservation`](mods/lenovo-conservation): battery conservation mode toggle in the bar battery menu (uses `~/.local/bin/bat-save`)
 
----
+**personal**
+- [`personal-tweaks`](mods/personal-tweaks): strips out the AI assistant sidebar/binds/settings, hides top-bar presets & tools buttons, lowers notification timeout to 2000ms
 
-## Installation
-
-### Local Install (Recommended)
+## install
 
 ```bash
-ambxst mods install /home/negative/ambxst-mods/packages/<package-name>
-ambxst mods enable negative.<package-id>
+ambxst mods install https://github.com/negative127/ambxst-mods/tree/main/mods/<name>
+ambxst mods enable <id>
 ambxst reload
 ```
-
-### Git Install
-
-```bash
-ambxst mods install https://github.com/negative127/ambxst-mods/tree/main/packages/<package-name>
-ambxst mods enable negative.<package-id>
-ambxst reload
-```
-
----
-
-## License
-
-All packages in this repository are licensed under the MIT License unless explicitly specified otherwise within a package directory.

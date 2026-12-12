@@ -1,0 +1,66 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Axenide/Ambxst/main/docs/mods/manifest.schema.json",
+  "manifestVersion": 1,
+  "id": "negative.notifications-island",
+  "name": "Notifications Island",
+  "version": "1.0.0",
+  "description": "Adds a dedicated spacious dynamic-island Notifications center view with search, group expand/collapse, DND, Control Centre navigation, IPC/keybind support (ambxst run notifications), and wallpaper-synced Notch bell coloring.",
+  "license": "MIT",
+  "author": "negative",
+  "compatibility": {
+    "api": 1,
+    "ambxst": ">=1.3.0 <2.0.0"
+  },
+  "dependencies": [
+    "drpezzer.roadie"
+  ],
+  "dependencySources": {
+    "drpezzer.roadie": "https://github.com/drpezzer/ambxst-mods/tree/main/packages/roadie"
+  },
+  "conflicts": [],
+  "commands": [],
+  "permissions": [],
+  "operations": [
+    {
+      "type": "overlay",
+      "source": "payload/modules/notifications/NotificationCenterView.qml",
+      "target": "modules/notifications/NotificationCenterView.qml"
+    },
+    {
+      "type": "patch",
+      "source": "patches/visibilities.patch"
+    },
+    {
+      "type": "patch",
+      "source": "patches/globalstates.patch"
+    },
+    {
+      "type": "patch",
+      "source": "patches/notch.patch"
+    },
+    {
+      "type": "patch",
+      "source": "patches/notchcontent.patch"
+    },
+    {
+      "type": "patch",
+      "source": "patches/notchnotificationview.patch"
+    },
+    {
+      "type": "patch",
+      "source": "patches/barcontent.patch"
+    },
+    {
+      "type": "patch",
+      "source": "patches/globalshortcuts.patch"
+    },
+    {
+      "type": "patch",
+      "source": "patches/dashboard.patch"
+    },
+    {
+      "type": "patch",
+      "source": "patches/notificationindicator.patch"
+    }
+  ]
+}

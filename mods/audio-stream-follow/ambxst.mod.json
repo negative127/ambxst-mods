@@ -1,0 +1,26 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Axenide/Ambxst/main/docs/mods/manifest.schema.json",
+  "manifestVersion": 1,
+  "id": "negative.audio-stream-follow",
+  "name": "Audio Stream Follow",
+  "version": "1.0.0",
+  "description": "Moves active PipeWire/PulseAudio sink-inputs and source-outputs to the newly selected default device via pactl.",
+  "license": "MIT",
+  "author": "negative",
+  "compatibility": {
+    "api": 1,
+    "ambxst": ">=1.3.0 <2.0.0"
+  },
+  "commands": [
+    "pactl"
+  ],
+  "permissions": [
+    "Runs pactl to move active audio streams to the selected default sink/source"
+  ],
+  "operations": [
+    {
+      "type": "patch",
+      "source": "patches/audio-stream-follow.patch"
+    }
+  ]
+}

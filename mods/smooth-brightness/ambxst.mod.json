@@ -1,0 +1,20 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Axenide/Ambxst/dev/docs/mods/manifest.schema.json",
+  "manifestVersion": 1,
+  "id": "negative.smooth-brightness",
+  "name": "Smooth Brightness",
+  "version": "1.0.0",
+  "description": "Makes brightness adjustments smooth and fluid when using brightnessctl.",
+  "license": "MIT",
+  "author": "negative",
+  "compatibility": {
+    "api": 1,
+    "ambxst": ">=1.0.0"
+  },
+  "operations": [
+    {
+      "type": "patch",
+      "source": "patches/brightness.patch"
+    }
+  ]
+}

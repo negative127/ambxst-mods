@@ -1,0 +1,77 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Axenide/Ambxst/main/docs/mods/manifest.schema.json",
+  "manifestVersion": 1,
+  "id": "negative.editorial-lockscreen",
+  "name": "Editorial Lockscreen",
+  "version": "1.5.1",
+  "description": "Centered Hero lockscreen with macOS-style vibrant pass-through glass cards, switchable concentric shape system, open-glass auth bar, gliding hover tooltips, focus-safe keyboard recovery, and blackout-free unlock transitions.",
+  "license": "MIT",
+  "author": "negative",
+  "compatibility": {
+    "api": 1,
+    "ambxst": ">=1.3.0 <2.0.0"
+  },
+  "permissions": [
+    "Reads /sys/class/leds/*capslock*/brightness to show Caps Lock warnings on the lockscreen",
+    "Queries bluetoothctl for connected Bluetooth device names and battery percentages",
+    "Runs whoami, faillock, and systemctl suspend/reboot/poweroff from lockscreen controls"
+  ],
+  "settings": {
+    "schema": "settings.json"
+  },
+  "operations": [
+    {
+      "type": "overlay",
+      "source": "payload/modules/lockscreen/EditorialLockSettings.qml",
+      "target": "modules/lockscreen/EditorialLockSettings.qml"
+    },
+    {
+      "type": "overlay",
+      "source": "payload/modules/lockscreen/LockSurface.qml",
+      "target": "modules/lockscreen/LockSurface.qml"
+    },
+    {
+      "type": "overlay",
+      "source": "payload/modules/lockscreen/LockTooltip.qml",
+      "target": "modules/lockscreen/LockTooltip.qml"
+    },
+    {
+      "type": "overlay",
+      "source": "payload/modules/lockscreen/LockClock.qml",
+      "target": "modules/lockscreen/LockClock.qml"
+    },
+    {
+      "type": "overlay",
+      "source": "payload/modules/lockscreen/LockStatusStrip.qml",
+      "target": "modules/lockscreen/LockStatusStrip.qml"
+    },
+    {
+      "type": "overlay",
+      "source": "payload/modules/lockscreen/LockAuthCard.qml",
+      "target": "modules/lockscreen/LockAuthCard.qml"
+    },
+    {
+      "type": "overlay",
+      "source": "payload/modules/lockscreen/LockMediaCard.qml",
+      "target": "modules/lockscreen/LockMediaCard.qml"
+    },
+    {
+      "type": "overlay",
+      "source": "payload/modules/lockscreen/LockPowerCluster.qml",
+      "target": "modules/lockscreen/LockPowerCluster.qml"
+    },
+    {
+      "type": "overlay",
+      "source": "payload/modules/lockscreen/LockOsd.qml",
+      "target": "modules/lockscreen/LockOsd.qml"
+    },
+    {
+      "type": "patch",
+      "source": "patches/lockscreen-service.patch"
+    },
+    {
+      "type": "patch",
+      "source": "patches/lockscreen-editorial.patch"
+    }
+  ]
+}

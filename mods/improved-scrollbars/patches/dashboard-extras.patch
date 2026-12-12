@@ -1,0 +1,36 @@
+diff --git a/modules/widgets/dashboard/emoji/EmojiTab.qml b/modules/widgets/dashboard/emoji/EmojiTab.qml
+index dab31700..c511d9e8 100644
+--- a/modules/widgets/dashboard/emoji/EmojiTab.qml
++++ b/modules/widgets/dashboard/emoji/EmojiTab.qml
+@@ -572,6 +572,7 @@ Rectangle {
+             model: emojisModel
+             currentIndex: root.selectedIndex
+             spacing: 0
++            ScrollBar.vertical: StyledScrollBar {}
+             property bool enableScrollAnimation: true
+ 
+             Behavior on contentY {
+diff --git a/modules/widgets/dashboard/tmux/TmuxTab.qml b/modules/widgets/dashboard/tmux/TmuxTab.qml
+index 3de975ea..15c39f32 100644
+--- a/modules/widgets/dashboard/tmux/TmuxTab.qml
++++ b/modules/widgets/dashboard/tmux/TmuxTab.qml
+@@ -740,6 +740,7 @@ Item {
+                 interactive: !root.deleteMode && !root.renameMode && root.expandedItemIndex === -1
+                 cacheBuffer: 96
+                 reuseItems: false
++                ScrollBar.vertical: StyledScrollBar {}
+ 
+                 // Propiedad para detectar si está en movimiento (drag o flick)
+                 property bool isScrolling: dragging || flicking
+diff --git a/modules/widgets/launcher/LauncherView.qml b/modules/widgets/launcher/LauncherView.qml
+index 5f6e392c..43a536ce 100644
+--- a/modules/widgets/launcher/LauncherView.qml
++++ b/modules/widgets/launcher/LauncherView.qml
+@@ -605,6 +605,7 @@ Rectangle {
+                 interactive: appLauncher.expandedItemIndex === -1
+                 cacheBuffer: 96
+                 reuseItems: true
++                ScrollBar.vertical: StyledScrollBar {}
+ 
+                 property bool isScrolling: dragging || flicking
+ 

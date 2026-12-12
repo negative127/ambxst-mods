@@ -1,0 +1,13 @@
+diff --git a/modules/bar/BarContent.qml b/modules/bar/BarContent.qml
+index 0c7e619..e3680b9 100644
+--- a/modules/bar/BarContent.qml
++++ b/modules/bar/BarContent.qml
+@@ -768,7 +768,7 @@ Item {
+ 
+     // Check if notch is open (dashboard, powermenu, etc.)
+     readonly property var screenVisibilities: Visibilities.getForScreen(screen?.name ?? "")
+-    readonly property bool notchOpen: screenVisibilities ? (screenVisibilities.launcher || screenVisibilities.dashboard || screenVisibilities.powermenu || screenVisibilities.tools) : false
++    readonly property bool notchOpen: screenVisibilities ? (screenVisibilities.launcher || screenVisibilities.dashboard || screenVisibilities.powermenu || screenVisibilities.tools || screenVisibilities.notifications) : false
+ 
+     // Radius logic for "Squished" style
+     readonly property real outerRadius: Styling.radius(0)

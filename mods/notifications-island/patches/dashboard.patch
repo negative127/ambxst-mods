@@ -1,0 +1,91 @@
+diff --git a/modules/widgets/dashboard/Dashboard.qml b/modules/widgets/dashboard/Dashboard.qml
+index 6b60935..885cd50 100644
+--- a/modules/widgets/dashboard/Dashboard.qml
++++ b/modules/widgets/dashboard/Dashboard.qml
+@@ -288,6 +288,86 @@ NotchAnimationBehavior {
+                 }
+             }
+ 
++            // Notifications center button (above settings button)
++            StyledRect {
++                id: notificationsButtonContainer
++                anchors.bottom: controlsButtonContainer.top
++                anchors.bottomMargin: root.tabSpacing
++                anchors.left: parent.left
++                anchors.right: parent.right
++                height: width
++                radius: Styling.radius(4)
++                variant: notificationsButton.hovered ? "focus" : "common"
++                z: -1
++            }
++
++            Button {
++                id: notificationsButton
++                anchors.bottom: controlsButtonContainer.top
++                anchors.bottomMargin: root.tabSpacing
++                anchors.left: parent.left
++                anchors.right: parent.right
++                height: width
++                flat: true
++                hoverEnabled: true
++                z: 1
++
++                background: Rectangle {
++                    color: "transparent"
++                }
++
++                contentItem: Item {
++                    Text {
++                        anchors.centerIn: parent
++                        text: Notifications.silent ? Icons.bellZ : (Notifications.list.length > 0 ? Icons.bellRinging : Icons.bell)
++                        font.family: Icons.font
++                        font.pixelSize: 20
++                        font.weight: Font.Medium
++                        color: {
++                            if (Notifications.silent)
++                                return Colors.outline;
++                            if (Notifications.list.length > 0)
++                                return Colors.primary;
++                            return Colors.overBackground;
++                        }
++                        horizontalAlignment: Text.AlignHCenter
++                        verticalAlignment: Text.AlignVCenter
++
++                        Behavior on color {
++                            enabled: Config.animDuration > 0
++                            ColorAnimation {
++                                duration: Config.animDuration
++                                easing.type: Easing.OutCubic
++                            }
++                        }
++                    }
++
++                    Rectangle {
++                        visible: Notifications.list.length > 0 && !Notifications.silent
++                        width: 7
++                        height: 7
++                        radius: 4
++                        color: Colors.primary
++                        anchors.top: parent.top
++                        anchors.right: parent.right
++                        anchors.topMargin: 9
++                        anchors.rightMargin: 9
++                    }
++                }
++
++                onClicked: {
++                    GlobalStates.notificationsOpenedFromDashboard = true;
++                    Visibilities.setActiveModule("notifications");
++                }
++
++                StyledToolTip {
++                    visible: notificationsButton.hovered
++                    tooltipText: Notifications.list.length > 0
++                        ? ("Notifications (" + Notifications.list.length + ")")
++                        : "Notifications"
++                }
++            }
++
+             // Controls button (separate at bottom)
+             StyledRect {
+                 id: controlsButtonContainer

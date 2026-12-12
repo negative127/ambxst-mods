@@ -1,0 +1,55 @@
+diff --git a/modules/services/Audio.qml b/modules/services/Audio.qml
+index 46c7c510..d5c2198b 100644
+--- a/modules/services/Audio.qml
++++ b/modules/services/Audio.qml
+@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
+ 
+ import QtQuick
+ import Quickshell
++import Quickshell.Io
+ import Quickshell.Services.Pipewire
+ import qs.modules.services
+ import qs.modules.theme
+@@ -207,12 +208,42 @@ Singleton {
+         }
+     }
+ 
++    Process {
++        id: setSinkProcess
++        running: false
++    }
++
++    Process {
++        id: setSourceProcess
++        running: false
++    }
++
+     function setDefaultSink(node) {
+         Pipewire.preferredDefaultAudioSink = node;
++        const sinkName = node?.name;
++        if (sinkName) {
++            setSinkProcess.command = [
++                "sh", "-c",
++                'pactl set-default-sink "$1" && for i in $(pactl list short sink-inputs | cut -f1); do pactl move-sink-input "$i" "$1"; done',
++                "setDefaultSink",
++                sinkName
++            ];
++            setSinkProcess.running = true;
++        }
+     }
+ 
+     function setDefaultSource(node) {
+         Pipewire.preferredDefaultAudioSource = node;
++        const srcName = node?.name;
++        if (srcName) {
++            setSourceProcess.command = [
++                "sh", "-c",
++                'pactl set-default-source "$1" && for i in $(pactl list short source-outputs | cut -f1); do pactl move-source-output "$i" "$1"; done',
++                "setDefaultSource",
++                srcName
++            ];
++            setSourceProcess.running = true;
++        }
+     }
+ 
+     // Icon helper

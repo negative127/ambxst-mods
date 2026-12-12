@@ -1,0 +1,63 @@
+--- a/modules/shell/UnifiedShellPanel.qml
++++ b/modules/shell/UnifiedShellPanel.qml
+@@ -224,55 +224,10 @@
+         }
+ 
+-        AssistantSidebar {
++        Item {
+             id: assistantSidebar
+-            targetScreen: unifiedPanel.targetScreen
+-            z: 1
+-            
+-            // Respect top/bottom bar reservations so the sidebar doesn't overlap them
+-            anchors.topMargin: {
+-                let frameOn = (Config.bar?.frameEnabled ?? false);
+-                let frameWrapped = frameOn && GlobalStates.assistantPinned;
+-                let margin = (frameOn && !frameWrapped) ? (Config.bar?.frameThickness ?? 6) : 0;
+-                if (unifiedPanel.barEnabled && unifiedPanel.barPosition === "top" && unifiedPanel.barPinned) {
+-                    margin += unifiedPanel.barTargetHeight + unifiedPanel.barOuterMargin + (unifiedPanel.containBar ? Config.bar.frameThickness : 0);
+-                }
+-                return margin;
+-            }
+-            
+-            anchors.bottomMargin: {
+-                let frameOn = (Config.bar?.frameEnabled ?? false);
+-                let frameWrapped = frameOn && GlobalStates.assistantPinned;
+-                let margin = (frameOn && !frameWrapped) ? (Config.bar?.frameThickness ?? 6) : 0;
+-                if (unifiedPanel.barEnabled && unifiedPanel.barPosition === "bottom" && unifiedPanel.barPinned) {
+-                    margin += unifiedPanel.barTargetHeight + unifiedPanel.barOuterMargin + (unifiedPanel.containBar ? Config.bar.frameThickness : 0);
+-                } else if (unifiedPanel.dockEnabled && dockContent.dockPosition === "bottom" && dockContent.pinned) {
+-                    margin += dockContent.dockHeight;
+-                }
+-                return margin;
+-            }
+-
+-            anchors.leftMargin: {
+-                let sidebarPos = GlobalStates.assistantPosition;
+-                let frameOn = (Config.bar?.frameEnabled ?? false);
+-                let frameWrapped = frameOn && GlobalStates.assistantPinned;
+-                let margin = 0;
+-                if (sidebarPos === "left" && frameOn && !frameWrapped)
+-                    margin += (Config.bar?.frameThickness ?? 6);
+-                if (unifiedPanel.barEnabled && unifiedPanel.barPosition === "left" && unifiedPanel.barPinned)
+-                    margin += unifiedPanel.barTargetWidth + unifiedPanel.barOuterMargin + (unifiedPanel.containBar ? Config.bar.frameThickness : 0);
+-                return margin;
+-            }
+-
+-            anchors.rightMargin: {
+-                let sidebarPos = GlobalStates.assistantPosition;
+-                let frameOn = (Config.bar?.frameEnabled ?? false);
+-                let frameWrapped = frameOn && GlobalStates.assistantPinned;
+-                let margin = 0;
+-                if (sidebarPos === "right" && frameOn && !frameWrapped)
+-                    margin += (Config.bar?.frameThickness ?? 6);
+-                if (unifiedPanel.barEnabled && unifiedPanel.barPosition === "right" && unifiedPanel.barPinned)
+-                    margin += unifiedPanel.barTargetWidth + unifiedPanel.barOuterMargin + (unifiedPanel.containBar ? Config.bar.frameThickness : 0);
+-                return margin;
+-            }
++            readonly property bool active: false
++            readonly property alias hitbox: assistantDummyHitbox
++            property bool wantsFocus: false
++            Item { id: assistantDummyHitbox; visible: false }
+         }
+     }

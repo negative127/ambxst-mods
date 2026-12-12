@@ -1,0 +1,78 @@
+diff --git a/modules/widgets/dashboard/widgets/ControlButton.qml b/modules/widgets/dashboard/widgets/ControlButton.qml
+index 2ad8737..a90da4b 100644
+--- a/modules/widgets/dashboard/widgets/ControlButton.qml
++++ b/modules/widgets/dashboard/widgets/ControlButton.qml
+@@ -16,9 +16,11 @@ StyledRect {
+ 
+     property bool isHovered: mouseArea.containsMouse
+ 
++    // Use stable base variants ("primary" when active, "focus" when inactive+hovered,
++    // "pane" when inactive) and apply an explicit animated hover tint below so
++    // active buttons never turn dark/invisible if a theme's srPrimaryFocus maps
++    // to a dark overPrimaryContainer tone (e.g. #000000).
+     variant: {
+-        if (isActive && isHovered)
+-            return "primaryfocus";
+         if (isActive)
+             return "primary";
+         if (isHovered)
+@@ -28,6 +30,37 @@ StyledRect {
+ 
+     radius: root.isActive ? Styling.radius(0) : Styling.radius(4)
+ 
++    Rectangle {
++        anchors.fill: parent
++        radius: root.radius
++        color: {
++            if (mouseArea.pressed)
++                return root.isActive ? Colors.overPrimary : Colors.primary;
++            if (root.isActive && root.isHovered)
++                return (Colors.primary.hslLightness > 0.85) ? Colors.overPrimary : Colors.primaryFixed;
++            if (!root.isActive && root.isHovered)
++                return Colors.primary;
++            return "transparent";
++        }
++        opacity: {
++            if (mouseArea.pressed)
++                return root.isActive ? 0.16 : 0.20;
++            if (root.isActive && root.isHovered)
++                return (Colors.primary.hslLightness > 0.85) ? 0.10 : 0.42;
++            if (!root.isActive && root.isHovered)
++                return 0.10;
++            return 0;
++        }
++
++        Behavior on opacity {
++            enabled: Config.animDuration > 0
++            NumberAnimation {
++                duration: Config.animDuration / 2
++                easing.type: Easing.OutQuart
++            }
++        }
++    }
++
+     Text {
+         anchors.centerIn: parent
+         text: root.iconName
+diff --git a/config/defaults/theme.js b/config/defaults/theme.js
+index ec7003d..57215b6 100644
+--- a/config/defaults/theme.js
++++ b/config/defaults/theme.js
+@@ -154,7 +154,7 @@ var data = {
+     },
+     "srPrimaryFocus": {
+         "label": "Primary Focus",
+-        "gradient": [["overPrimaryContainer", 0.0]],
++        "gradient": [["primaryFixed", 0.0]],
+         "gradientType": "linear",
+         "gradientAngle": 0,
+         "gradientCenterX": 0.5,
+@@ -164,7 +164,7 @@ var data = {
+         "halftoneStart": 0.0,
+         "halftoneEnd": 1.0,
+         "halftoneDotColor": "primary",
+-        "halftoneBackgroundColor": "overPrimaryContainer",
++        "halftoneBackgroundColor": "primaryFixed",
+         "border": ["overBackground", 0],
+         "itemColor": "overPrimary",
+         "opacity": 1.0

@@ -1,0 +1,46 @@
+--- a/modules/widgets/dashboard/clipboard/ClipboardPreview.qml
++++ b/modules/widgets/dashboard/clipboard/ClipboardPreview.qml
+@@ -958,12 +958,18 @@
+                                         var s = String(date.getSeconds()).padStart(2, "0");
+                                         var ap = h >= 12 ? "PM" : "AM";
+                                         var h12 = h % 12 || 12;
+-                                        return I18n.t(monthKeys[date.getMonth()]) + " " + date.getDate() + ", " + date.getFullYear() + " " + h12 + ":" + m + ":" + s + " " + ap;
++                                        var monthName = I18n.t(monthKeys[date.getMonth()]);
++                                        if (monthName && monthName.length > 4) {
++                                            monthName = monthName.substring(0, 3);
++                                        }
++                                        return monthName + " " + date.getDate() + ", " + date.getFullYear() + " " + h12 + ":" + m + " " + ap;
+                                     }
+                                     font.family: Config.theme.font
+                                     font.pixelSize: Config.theme.fontSize
+                                     font.weight: Font.Normal
+                                     color: Colors.overBackground
++                                    width: parent.width
++                                    elide: Text.ElideRight
+                                 }
+                             }
+ 
+@@ -1081,6 +1087,7 @@
+                             // Invisible drag target
+                             Item {
+                                 id: dragTarget
++                                anchors.fill: parent
+ 
+                                 // Drag properties on the invisible item
+                                 Drag.active: metadataDragArea.drag.active
+@@ -1134,8 +1141,14 @@
+                                 id: metadataDragArea
+                                 anchors.fill: parent
+                                 hoverEnabled: true
+-                                cursorShape: Qt.OpenHandCursor
++                                cursorShape: drag.active ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+                                 drag.target: dragTarget
++
++                                onClicked: {
++                                    if (previewPanel.currentItem) {
++                                        tab.copyToClipboard(previewPanel.currentItem.id);
++                                    }
++                                }
+                             }
+                         }
+                     }

@@ -1,0 +1,11 @@
+--- a/modules/widgets/dashboard/controls/BindsPanel.qml
++++ b/modules/widgets/dashboard/controls/BindsPanel.qml
+@@ -442,7 +442,7 @@
+         const ambxst = adapter.ambxst;
+ 
+         // Core Ambxst binds (Launcher, Dashboard, etc.)
+-        const coreKeys = ["launcher", "dashboard", "assistant", "clipboard", "emoji", "notes", "tmux", "wallpapers"];
++        const coreKeys = ["launcher", "dashboard", "clipboard", "emoji", "notes", "tmux", "wallpapers"];
+         for (const key of coreKeys) {
+             if (ambxst[key]) {
+                 binds.push({

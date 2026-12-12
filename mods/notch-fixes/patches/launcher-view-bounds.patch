@@ -1,0 +1,91 @@
+diff --git a/modules/widgets/launcher/LauncherView.qml b/modules/widgets/launcher/LauncherView.qml
+index 5f6e392c7eb2c73d7c256bf390ffa0ecbcf32a5b..0d860d0e09072dbf0909dfab66188a0265dec299 100644
+--- a/modules/widgets/launcher/LauncherView.qml
++++ b/modules/widgets/launcher/LauncherView.qml
+@@ -25,16 +25,15 @@ Rectangle {
+     focus: true
+ 
+     property int leftPanelWidth: isCompact ? 464 : 300
+-    property int currentTab: GlobalStates.widgetsTabCurrentIndex  // 0=launcher, 1=clip, 2=emoji, 3=tmux, 4=notes
++    readonly property int currentTab: GlobalStates.widgetsTabCurrentIndex  // 0=launcher, 1=clip, 2=emoji, 3=tmux, 4=notes
+     property bool prefixDisabled: false  // Flag to prevent re-activation after backspace
+     // Boot-time prewarm for the clipboard tab (offscreen)
+     property bool prewarmTabs: false
+     // Sticky load: `item !== null` in a loader active binding loops
+     property bool clipboardEverLoaded: false
+ 
+-    // Sync with GlobalStates
++    // Focus active tab when GlobalStates switches tabs
+     onCurrentTabChanged: {
+-        GlobalStates.widgetsTabCurrentIndex = currentTab;
+         focusSearchInput();
+     }
+ 
+@@ -295,14 +294,14 @@ Rectangle {
+             if (detectedTab !== currentTab) {
+                 if (detectedTab === 0) {
+                     // Return to launcher
+-                    currentTab = 0;
++                    GlobalStates.widgetsTabCurrentIndex = 0;
+                     prefixDisabled = false;
+                     Qt.callLater(() => {
+                         appLauncher.focusSearchInput();
+                     });
+                 } else {
+                     // Switch to prefix tab
+-                    currentTab = detectedTab;
++                    GlobalStates.widgetsTabCurrentIndex = detectedTab;
+ 
+                     // Extract the text after the prefix
+                     let prefixLength = 0;
+@@ -404,14 +403,6 @@ Rectangle {
+         // Otherwise, item is already fully visible - no scroll needed
+         }
+ 
+-        Behavior on height {
+-            enabled: Config.animDuration > 0
+-            NumberAnimation {
+-                duration: Config.animDuration
+-                easing.type: Easing.OutQuart
+-            }
+-        }
+-
+         Item {
+             id: mainLayout
+             anchors.fill: parent
+@@ -1106,7 +1097,7 @@ Rectangle {
+                     prefixIcon: Icons.clipboard
+                     onBackspaceOnEmpty: {
+                         prefixDisabled = true;
+-                        currentTab = 0;
++                        GlobalStates.widgetsTabCurrentIndex = 0;
+                         GlobalStates.launcherSearchText = Config.prefix.clipboard + " ";
+                         root.focusSearchInput();
+                     }
+@@ -1137,7 +1128,7 @@ Rectangle {
+                     prefixIcon: Icons.emoji
+                     onBackspaceOnEmpty: {
+                         prefixDisabled = true;
+-                        currentTab = 0;
++                        GlobalStates.widgetsTabCurrentIndex = 0;
+                         GlobalStates.launcherSearchText = Config.prefix.emoji + " ";
+                         root.focusSearchInput();
+                     }
+@@ -1162,7 +1153,7 @@ Rectangle {
+                     prefixIcon: Icons.terminal
+                     onBackspaceOnEmpty: {
+                         prefixDisabled = true;
+-                        currentTab = 0;
++                        GlobalStates.widgetsTabCurrentIndex = 0;
+                         GlobalStates.launcherSearchText = Config.prefix.tmux + " ";
+                         root.focusSearchInput();
+                     }
+@@ -1188,7 +1179,7 @@ Rectangle {
+                     prefixIcon: Icons.note
+                     onBackspaceOnEmpty: {
+                         prefixDisabled = true;
+-                        currentTab = 0;
++                        GlobalStates.widgetsTabCurrentIndex = 0;
+                         GlobalStates.launcherSearchText = Config.prefix.notes + " ";
+                         root.focusSearchInput();
+                     }

@@ -1,0 +1,51 @@
+--- a/modules/services/LockscreenService.qml
++++ b/modules/services/LockscreenService.qml
+@@ -5,20 +5,48 @@
+ import Quickshell.Io
+ import QtQuick
+ import qs.modules.globals
++import qs.modules.services
+ 
+ QtObject {
+     id: root
+ 
++    property string activeScreenName: ""
++
++    function resolveDefaultScreenName() {
++        if (AxctlService.focusedMonitor && AxctlService.focusedMonitor.name)
++            return AxctlService.focusedMonitor.name;
++        if (Quickshell.screens && Quickshell.screens.length > 0 && Quickshell.screens[0].name)
++            return Quickshell.screens[0].name;
++        return "";
++    }
++
+     function toggle() {
++        if (!GlobalStates.lockscreenVisible && root.activeScreenName === "")
++            root.activeScreenName = root.resolveDefaultScreenName();
+         GlobalStates.lockscreenVisible = !GlobalStates.lockscreenVisible;
+     }
+ 
+     function lock() {
++        if (root.activeScreenName === "")
++            root.activeScreenName = root.resolveDefaultScreenName();
+         GlobalStates.lockscreenVisible = true;
+     }
+ 
+     function unlock() {
+         GlobalStates.lockscreenVisible = false;
++        root.activeScreenName = "";
++    }
++
++    property Connections lockStateConnections: Connections {
++        target: GlobalStates
++        function onLockscreenVisibleChanged() {
++            if (GlobalStates.lockscreenVisible) {
++                if (root.activeScreenName === "")
++                    root.activeScreenName = root.resolveDefaultScreenName();
++            } else {
++                root.activeScreenName = "";
++            }
++        }
+     }
+ 
+     property IpcHandler ipc: IpcHandler {

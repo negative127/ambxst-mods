@@ -1,0 +1,58 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Axenide/Ambxst/main/docs/mods/manifest.schema.json",
+  "manifestVersion": 1,
+  "id": "negative.improved-scrollbars",
+  "name": "Improved Scrollbars",
+  "version": "1.4.0",
+  "description": "Unified, visible, and ergonomic modern scrollbars across Ambxst panels and widgets with smooth trackpad acceleration, mouse wheel boost, delta accumulation, and interactive hover expansion.",
+  "license": "MIT",
+  "author": "negative",
+  "compatibility": {
+    "api": 1,
+    "ambxst": ">=1.3.0 <2.0.0"
+  },
+  "dependencies": [],
+  "conflicts": [],
+  "commands": [],
+  "permissions": [],
+  "operations": [
+    {
+      "type": "overlay",
+      "source": "payload/modules/components/StyledScrollBar.qml",
+      "target": "modules/components/StyledScrollBar.qml"
+    },
+    {
+      "type": "overlay",
+      "source": "payload/modules/components/SmoothScroll.qml",
+      "target": "modules/components/SmoothScroll.qml"
+    },
+    {
+      "type": "patch",
+      "source": "patches/overview-presets.patch"
+    },
+    {
+      "type": "patch",
+      "source": "patches/dashboard-notes.patch"
+    },
+    {
+      "type": "patch",
+      "source": "patches/dashboard-controls.patch"
+    },
+    {
+      "type": "patch",
+      "source": "patches/dashboard-clipboard.patch"
+    },
+    {
+      "type": "patch",
+      "source": "patches/dashboard-wallpapers.patch"
+    },
+    {
+      "type": "patch",
+      "source": "patches/dashboard-extras.patch"
+    },
+    {
+      "type": "patch",
+      "source": "patches/roadie-scrollbars.patch"
+    }
+  ]
+}

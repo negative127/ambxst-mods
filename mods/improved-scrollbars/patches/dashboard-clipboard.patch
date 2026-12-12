@@ -1,0 +1,55 @@
+diff --git a/modules/widgets/dashboard/clipboard/ClipboardPreview.qml b/modules/widgets/dashboard/clipboard/ClipboardPreview.qml
+index b5b8b5ef..ddb1f3a2 100644
+--- a/modules/widgets/dashboard/clipboard/ClipboardPreview.qml
++++ b/modules/widgets/dashboard/clipboard/ClipboardPreview.qml
+@@ -725,9 +725,7 @@ Item {
+                         }
+                     }
+ 
+-                    ScrollBar.vertical: ScrollBar {
+-                        policy: ScrollBar.AsNeeded
+-                    }
++                    ScrollBar.vertical: StyledScrollBar {}
+                 }
+ 
+                 // Preview para archivos (text/uri-list) - solo no-imágenes
+diff --git a/modules/widgets/dashboard/clipboard/ClipboardTab.qml b/modules/widgets/dashboard/clipboard/ClipboardTab.qml
+index d33f3749..e9015d84 100644
+--- a/modules/widgets/dashboard/clipboard/ClipboardTab.qml
++++ b/modules/widgets/dashboard/clipboard/ClipboardTab.qml
+@@ -980,6 +980,7 @@ Item {
+                     cacheBuffer: 96
+                     reuseItems: false
+                     boundsBehavior: Flickable.StopAtBounds
++                    ScrollBar.vertical: StyledScrollBar {}
+ 
+                     // Propiedad para detectar si está en movimiento (drag o flick)
+                     property bool isScrolling: dragging || flicking
+@@ -1913,8 +1914,8 @@ Item {
+                                 }
+                             }
+ 
+-                            ScrollBar {
+-                                Layout.preferredWidth: 8
++                            StyledScrollBar {
++                                Layout.preferredWidth: 10
+                                 Layout.preferredHeight: {
+                                     var count = 4;
+                                     if (modelData.isFile || modelData.isImage || ClipboardUtils.isUrl(modelData.preview)) {
+@@ -1936,16 +1937,6 @@ Item {
+                                 position: optionsListView.contentY / optionsListView.contentHeight
+                                 size: optionsListView.height / optionsListView.contentHeight
+ 
+-                                background: Rectangle {
+-                                    color: Colors.background
+-                                    radius: Styling.radius(0)
+-                                }
+-
+-                                contentItem: Rectangle {
+-                                    color: Styling.srItem("overprimary")
+-                                    radius: Styling.radius(0)
+-                                }
+-
+                                 property bool scrollBarPressed: false
+ 
+                                 onPressedChanged: {

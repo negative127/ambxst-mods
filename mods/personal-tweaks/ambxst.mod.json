@@ -1,0 +1,53 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Axenide/Ambxst/main/docs/mods/manifest.schema.json",
+  "manifestVersion": 1,
+  "id": "negative.personal-tweaks",
+  "name": "Personal Tweaks",
+  "version": "1.0.0",
+  "description": "Disables the AI Assistant sidebar/binds/settings entries, hides top-bar presets/tools buttons, and lowers default notification timeout to 2000ms.",
+  "license": "MIT",
+  "author": "negative",
+  "compatibility": {
+    "api": 1,
+    "ambxst": ">=1.3.0 <2.0.0"
+  },
+  "permissions": [],
+  "operations": [
+    {
+      "type": "patch",
+      "source": "patches/assistant-shell-panel.patch"
+    },
+    {
+      "type": "patch",
+      "source": "patches/assistant-global-states.patch"
+    },
+    {
+      "type": "patch",
+      "source": "patches/assistant-compositor-binds.patch"
+    },
+    {
+      "type": "patch",
+      "source": "patches/assistant-binds-panel.patch"
+    },
+    {
+      "type": "patch",
+      "source": "patches/assistant-settings-tab.patch"
+    },
+    {
+      "type": "patch",
+      "source": "patches/assistant-settings-index.patch"
+    },
+    {
+      "type": "patch",
+      "source": "patches/hide-presets-button.patch"
+    },
+    {
+      "type": "patch",
+      "source": "patches/hide-tools-button.patch"
+    },
+    {
+      "type": "patch",
+      "source": "patches/notification-timeout.patch"
+    }
+  ]
+}

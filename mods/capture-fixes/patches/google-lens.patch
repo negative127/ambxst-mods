@@ -1,0 +1,38 @@
+--- a/scripts/google_lens.sh
++++ b/scripts/google_lens.sh
+@@ -5,6 +5,7 @@
+ set -euo pipefail
+ 
+ IMAGE_PATH="${1:-/tmp/image.png}"
++trap 'rm -f "$IMAGE_PATH"' EXIT
+ 
+ # Verify image exists
+ if [[ ! -f "$IMAGE_PATH" ]]; then
+@@ -60,17 +61,20 @@
+ 
+ echo "Image uploaded successfully: $imageLink" >&2
+ 
+-# Open in Google Lens
++# Clean up temporary screenshot as upload is complete
++rm -f "$IMAGE_PATH"
++
++# Open in Google Lens in background so we do not block if xdg-open/browser runs attached
+ lensUrl="https://lens.google.com/uploadbyurl?url=${imageLink}"
+ echo "Opening in Google Lens: $lensUrl" >&2
+ 
+-if ! xdg-open "$lensUrl" 2>&1; then
+-	notify-send -u critical "Google Lens" "Failed to open browser" >&2
+-	echo "ERROR: Failed to open browser" >&2
+-	exit 1
++if command -v setsid &>/dev/null; then
++	setsid xdg-open "$lensUrl" >/dev/null 2>&1 &
++elif command -v nohup &>/dev/null; then
++	nohup xdg-open "$lensUrl" >/dev/null 2>&1 &
++else
++	xdg-open "$lensUrl" >/dev/null 2>&1 &
+ fi
+ 
+-# Clean up
+-rm -f "$IMAGE_PATH"
+ notify-send "Google Lens" "Image opened in browser successfully"
+ echo "Success: Google Lens opened" >&2

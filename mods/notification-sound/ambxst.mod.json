@@ -1,0 +1,41 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Axenide/Ambxst/main/docs/mods/manifest.schema.json",
+  "manifestVersion": 1,
+  "id": "negative.notification-sound",
+  "name": "Notification Sound",
+  "version": "1.0.0",
+  "description": "Plays a configurable sound globally when desktop notifications arrive.",
+  "license": "MIT",
+  "author": "negative",
+  "compatibility": {
+    "api": 1,
+    "ambxst": ">=1.3.0 <2.0.0"
+  },
+  "commands": [
+    "bash",
+    "pw-play"
+  ],
+  "permissions": [
+    "Reads ~/.config/kdeglobals and ~/.config/gtk-3.0/settings.ini to resolve the active sound theme",
+    "Executes pw-play (or paplay / canberra-gtk-play) to play notification sounds"
+  ],
+  "settings": {
+    "schema": "settings.json"
+  },
+  "operations": [
+    {
+      "type": "overlay",
+      "source": "payload/modules/services/NotificationSoundService.qml",
+      "target": "modules/services/NotificationSoundService.qml"
+    },
+    {
+      "type": "overlay",
+      "source": "payload/scripts/play-notification-sound.sh",
+      "target": "scripts/play-notification-sound.sh"
+    },
+    {
+      "type": "patch",
+      "source": "patches/notifications-sound.patch"
+    }
+  ]
+}

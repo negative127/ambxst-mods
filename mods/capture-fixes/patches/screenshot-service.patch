@@ -1,0 +1,206 @@
+diff --git a/modules/services/Screenshot.qml b/modules/services/Screenshot.qml
+--- a/modules/services/Screenshot.qml
++++ b/modules/services/Screenshot.qml
+@@ -34,7 +34,22 @@
+     property bool _initialized: false
+     property bool _freezing: false
+     property var _frameQueue: []
+-    property bool _releasePending: false
++    property int _sessionId: 0
++    property int _pendingReleaseId: -1
++
++    property Timer freezeTimeoutTimer: Timer {
++        interval: 3000
++        repeat: false
++        running: root._freezing
++        onTriggered: {
++            console.warn("Screenshot: freezeScreen timed out, resetting freeze state");
++            root._freezing = false;
++            root._frameQueue = [];
++            root._sessionId += 1;
++            root._doRelease();
++            root.errorOccurred("Screenshot capture timed out");
++        }
++    }
+ 
+     function initialize() {
+         if (_initialized) return;
+@@ -128,22 +143,32 @@
+         }
+     }
+ 
+-    property Process lensProcess: Process {
+-        id: lensProcess
+-        stdout: StdioCollector {}
+-        stderr: StdioCollector {}
+-        onExited: exitCode => {
+-            if (exitCode === 0) {
+-                console.log("Screenshot: Google Lens script executed successfully")
+-            } else {
+-                root.errorOccurred("Failed to open Google Lens")
++    function _generateLensPath() {
++        return "/tmp/lens_" + Date.now() + "_" + Math.floor(Math.random() * 1000000) + ".png";
++    }
++
++    property Component lensProcessComp: Component {
++        id: lensProcessComp
++        Process {
++            id: lensProc
++            stdout: StdioCollector {}
++            stderr: StdioCollector {}
++            onExited: exitCode => {
++                if (exitCode === 0) {
++                    console.log("Screenshot: Google Lens script executed successfully");
++                } else {
++                    root.errorOccurred("Failed to open Google Lens");
++                }
++                destroy();
+             }
+         }
+     }
+ 
+     function freezeScreen() {
+-        if (_freezing) return;
+-        _freezing = true;
++        root._frameQueue = [];
++        root._pendingReleaseId = -1;
++        root._freezing = true;
++        root._sessionId += 1;
+ 
+         var qsScreens = Quickshell.screens;
+         var mappedMonitors = [];
+@@ -170,7 +195,9 @@
+     }
+ 
+     function _requestFrame(outputName) {
++        var currentSession = root._sessionId;
+         BackendService.call("screenshot.frame", { output: outputName }, (result, error) => {
++            if (currentSession !== root._sessionId) return;
+             root._onFrameResult(outputName, result, error);
+         });
+     }
+@@ -180,8 +207,8 @@
+     function _requestNextFrame() {
+         if (root._frameQueue.length === 0) {
+             root._freezing = false;
+-            if (root._releasePending) {
+-                root._releasePending = false;
++            if (root._pendingReleaseId === root._sessionId) {
++                root._pendingReleaseId = -1;
+                 root._doRelease();
+             }
+             return;
+@@ -192,6 +219,7 @@
+     function _onFrameResult(outputName, result, error) {
+         if (error || !result || !result.path) {
+             console.warn("Screenshot: frame failed for " + outputName + ": " + (error || "no path"));
++            root.errorOccurred(error || ("Frame capture failed for " + outputName));
+         } else {
+             root.monitorScreenshotReady(outputName, result.path);
+         }
+@@ -202,7 +230,7 @@
+     // when the tool closes so the daemon stops holding the memory.
+     function releaseFrozenFrames() {
+         if (root._freezing) {
+-            root._releasePending = true;
++            root._pendingReleaseId = root._sessionId;
+             return;
+         }
+         root._doRelease();
+@@ -231,11 +259,17 @@
+     }
+ 
+     function processRegion(x, y, w, h, outputName = "", originX = null, originY = null) {
+-        if (root.captureMode === "ocr" || root.captureMode === "qr") {
+-            root._runRecognition(root.captureMode, Math.round(x), Math.round(y), Math.round(w), Math.round(h));
++        var currentMode = root.captureMode;
++        if (root.captureMode === "lens" || root.captureMode === "ocr" || root.captureMode === "qr") {
++            root.captureMode = "normal";
++        }
++
++        if (currentMode === "ocr" || currentMode === "qr") {
++            root._runRecognition(currentMode, Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+             return;
+         }
+-        var isLens = root.captureMode === "lens";
++        var isLens = currentMode === "lens";
++        var outPath = isLens ? root._generateLensPath() : "";
+         var params = {
+             mode: "region",
+             output: outputName,
+@@ -251,10 +285,10 @@
+             params.originY = Math.round(originY);
+         }
+         if (isLens) {
+-            params.outPath = root.lensPath;
++            params.outPath = outPath;
+         }
+         BackendService.call("screenshot.capture", params, (result, error) => {
+-            root._onCaptureResult(result, error);
++            root._onCaptureResult(result, error, currentMode, outPath);
+         });
+     }
+ 
+@@ -310,30 +344,35 @@
+     }
+ 
+     function processMonitorScreen(monitorName) {
+-        var isLens = root.captureMode === "lens";
++        var currentMode = root.captureMode;
++        if (root.captureMode === "lens" || root.captureMode === "ocr" || root.captureMode === "qr") {
++            root.captureMode = "normal";
++        }
++        var isLens = currentMode === "lens";
++        var outPath = isLens ? root._generateLensPath() : "";
+         var params = {
+             mode: "output",
+             output: monitorName,
+             clipboard: !isLens
+         };
+         if (isLens) {
+-            params.outPath = root.lensPath;
++            params.outPath = outPath;
+         }
+         BackendService.call("screenshot.capture", params, (result, error) => {
+-            root._onCaptureResult(result, error);
++            root._onCaptureResult(result, error, currentMode, outPath);
+         });
+     }
+ 
+-    function _onCaptureResult(result, error) {
+-        if (error || !result || !result.path) {
++    function _onCaptureResult(result, error, mode = "normal", outPath = "") {
++        if (error || !result || (!result.path && !outPath)) {
+             root.errorOccurred("Failed to capture screenshot");
+             return;
+         }
+-        root.finalPath = result.path;
+-        if (root.captureMode === "lens") {
+-            root.runLensScript();
+-            root.captureMode = "normal";
++        var targetPath = (result && result.path) ? result.path : outPath;
++        if (mode === "lens") {
++            root.runLensScript(targetPath);
+         } else {
++            root.finalPath = targetPath;
+             root.imageSaved(root.finalPath);
+         }
+     }
+@@ -348,9 +387,14 @@
+         openScreenshotsProcess.running = true;
+     }
+ 
+-    function runLensScript() {
++    function runLensScript(targetPath) {
++        var path = targetPath || root.finalPath;
+         var scriptPath = Qt.resolvedUrl("../../scripts/google_lens.sh").toString().replace("file://", "");
+-        lensProcess.command = ["bash", scriptPath, root.finalPath];
+-        lensProcess.running = true;
++        var proc = lensProcessComp.createObject(root, {
++            command: ["bash", scriptPath, path]
++        });
++        if (proc) {
++            proc.running = true;
++        }
+     }
+ }

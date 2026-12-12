@@ -1,0 +1,66 @@
+diff --git a/modules/notch/NotchContent.qml b/modules/notch/NotchContent.qml
+index 0dfd042..429eafa 100644
+--- a/modules/notch/NotchContent.qml
++++ b/modules/notch/NotchContent.qml
+@@ -12,6 +12,7 @@ import qs.modules.services
+ import qs.modules.components
+ import qs.modules.widgets.launcher
+ import qs.modules.bar.workspaces
++import qs.modules.notifications
+ import qs.config
+ import "./NotchNotificationView.qml"
+ 
+@@ -84,7 +85,7 @@ Item {
+     readonly property bool isBarVertical: barPosition === "left" || barPosition === "right"
+ 
+     // Notch state properties
+-    readonly property bool screenNotchOpen: screenVisibilities ? (screenVisibilities.launcher || screenVisibilities.dashboard || screenVisibilities.powermenu || screenVisibilities.tools) : false
++    readonly property bool screenNotchOpen: screenVisibilities ? (screenVisibilities.launcher || screenVisibilities.dashboard || screenVisibilities.powermenu || screenVisibilities.tools || screenVisibilities.notifications) : false
+     // roadie: only the screen NotificationRouter picked pops the notification
+     // (the focused one, or a free one when that is covered by a fullscreen
+     // window); an empty target is every screen, as stock.
+@@ -201,6 +202,13 @@ Item {
+         sourceComponent: Component { ToolsMenuView { visible: false } }
+     }
+ 
++    // Persistent notifications center view
++    Loader {
++        id: persistentNotificationsViewLoader
++        active: false
++        sourceComponent: Component { NotificationCenterView { visible: false } }
++    }
++
+     // Notification view component
+     Component {
+         id: notificationViewComponent
+@@ -389,6 +397,10 @@ Item {
+                 if (!root.hasActiveNotifications || !root.screenNotchOpen)
+                     return false;
+ 
++                // No mostrar popups debajo del centro de notificaciones
++                if (screenVisibilities.notifications)
++                    return false;
++
+                 // NO mostrar si estamos en el launcher (widgets tab con currentTab === 0)
+                 if (screenVisibilities.dashboard) {
+                     // Solo ocultar si estamos en el widgets tab (dashboard tab 0) Y mostrando el launcher (widgetsTab index 0)
+@@ -459,6 +471,8 @@ Item {
+             targetLoader = persistentPowerMenuViewLoader;
+         else if (screenVisibilities.tools)
+             targetLoader = persistentToolsMenuViewLoader;
++        else if (screenVisibilities.notifications)
++            targetLoader = persistentNotificationsViewLoader;
+         if (targetLoader) {
+             targetLoader.active = true;
+             var target = targetLoader.item;
+@@ -507,6 +521,10 @@ Item {
+         function onToolsChanged() {
+             syncNotchStack();
+         }
++
++        function onNotificationsChanged() {
++            syncNotchStack();
++        }
+     }
+ 
+     // Repair pass: if an op landed mid-transition and the view dropped it,

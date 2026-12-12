@@ -1,0 +1,26 @@
+--- a/modules/widgets/dashboard/controls/SettingsTab.qml
++++ b/modules/widgets/dashboard/controls/SettingsTab.qml
+@@ -224,12 +224,6 @@
+             section: 2,
+             isIcon: true
+         },
+-        {
+-            icon: Icons.robot,
+-            label: I18n.t("settings.ai"),
+-            section: 3,
+-            isIcon: true
+-        },
+         {
+             icon: Icons.waveform,
+             label: I18n.t("settings.effects"),
+@@ -580,10 +574,6 @@
+                     component: "AudioMixerPanel.qml",
+                     section: 2
+                 },
+-                {
+-                    component: "../../config/AiPanel.qml",
+-                    section: 3
+-                },
+                 {
+                     component: "EasyEffectsPanel.qml",
+                     section: 4

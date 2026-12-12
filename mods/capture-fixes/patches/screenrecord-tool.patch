@@ -1,0 +1,94 @@
+--- a/modules/tools/ScreenrecordTool.qml
++++ b/modules/tools/ScreenrecordTool.qml
+@@ -21,7 +21,7 @@
+     color: "transparent"
+ 
+     WlrLayershell.layer: WlrLayer.Overlay
+-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
++    WlrLayershell.keyboardFocus: screenrecordPopup.visible ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+ 
+     visible: state !== "idle"
+     exclusionMode: ExclusionMode.Ignore
+@@ -34,6 +34,7 @@
+     property bool recordAudioInput: false
+ 
+     property var focusedMonitor: null // List of monitor objects from compositor
++    property bool _wasSpecialOpen: false
+ 
+     function getModes() {
+         return [
+@@ -78,6 +79,20 @@
+                 tooltip: I18n.t("tools.screenrecord_portal")
+             }
+         ];
++    }
++
++    Timer {
++        id: specialDismissTimer
++        interval: 80
++        repeat: false
++        onTriggered: {
++            if (!_wasSpecialOpen) {
++                var curMon = AxctlService.focusedMonitor;
++                if (curMon && curMon.visibleWorkspace && curMon.activeWorkspace && curMon.visibleWorkspace.id !== curMon.activeWorkspace.id) {
++                    AxctlService.dispatch("togglespecialworkspace");
++                }
++            }
++        }
+     }
+ 
+     function open() {
+@@ -86,6 +101,9 @@
+         screenrecordPopup.currentMode = ScreenRecorder.canRecordDirectly ? "region" : "portal";
+         screenrecordPopup.recordAudioOutput = false;
+         screenrecordPopup.recordAudioInput = false;
++
++        var mon = AxctlService.focusedMonitor;
++        _wasSpecialOpen = (mon && mon.visibleWorkspace && mon.activeWorkspace && mon.visibleWorkspace.id !== mon.activeWorkspace.id);
+         
+         // Fetch windows for window mode
+         Screenshot.fetchWindows();
+@@ -94,12 +112,17 @@
+         screenrecordPopup.state = "active";
+         
+         // Force focus
++        mainFocusScope.forceActiveFocus();
+         if (modeGrid)
+             modeGrid.forceActiveFocus();
+     }
+ 
+     function close() {
+         screenrecordPopup.state = "idle";
++        GlobalStates.screenRecordToolVisible = false;
++        if (!_wasSpecialOpen) {
++            specialDismissTimer.restart();
++        }
+     }
+ 
+     function executeCapture() {
+@@ -113,8 +136,10 @@
+                 var x = Math.round(selectionRect.x);
+                 var y = Math.round(selectionRect.y);
+ 
+-				x = x + screenrecordPopup.focusedMonitor.x;
+-				y = y + screenrecordPopup.focusedMonitor.y;
++                var monX = (screenrecordPopup.focusedMonitor && screenrecordPopup.focusedMonitor.x) ? screenrecordPopup.focusedMonitor.x : (screenrecordPopup.screen ? screenrecordPopup.screen.x : 0);
++                var monY = (screenrecordPopup.focusedMonitor && screenrecordPopup.focusedMonitor.y) ? screenrecordPopup.focusedMonitor.y : (screenrecordPopup.screen ? screenrecordPopup.screen.y : 0);
++                x = x + monX;
++                y = y + monY;
+ 
+                 var regionStr = w + "x" + h + "+" + x + "+" + y;
+ 
+@@ -274,8 +299,10 @@
+                     var x = Math.round(selectionRect.x);
+                     var y = Math.round(selectionRect.y);
+ 
+-					x = x + screenrecordPopup.focusedMonitor.x;
+-					y = y + screenrecordPopup.focusedMonitor.y;
++                    var monX = (screenrecordPopup.focusedMonitor && screenrecordPopup.focusedMonitor.x) ? screenrecordPopup.focusedMonitor.x : (screenrecordPopup.screen ? screenrecordPopup.screen.x : 0);
++                    var monY = (screenrecordPopup.focusedMonitor && screenrecordPopup.focusedMonitor.y) ? screenrecordPopup.focusedMonitor.y : (screenrecordPopup.screen ? screenrecordPopup.screen.y : 0);
++                    x = x + monX;
++                    y = y + monY;
+ 
+                     var regionStr = w + "x" + h + "+" + x + "+" + y;
+ 

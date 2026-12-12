@@ -1,0 +1,202 @@
+diff --git a/modules/widgets/config/AiPanel.qml b/modules/widgets/config/AiPanel.qml
+index c6f4df7c..60990d84 100644
+--- a/modules/widgets/config/AiPanel.qml
++++ b/modules/widgets/config/AiPanel.qml
+@@ -19,6 +19,7 @@ Item {
+         contentHeight: contentColumn.implicitHeight + 40
+         clip: true
+         bottomMargin: 40
++        ScrollBar.vertical: StyledScrollBar {}
+ 
+         ColumnLayout {
+             id: contentColumn
+diff --git a/modules/widgets/dashboard/controls/AudioMixerPanel.qml b/modules/widgets/dashboard/controls/AudioMixerPanel.qml
+index af82ba42..1b86cc0a 100644
+--- a/modules/widgets/dashboard/controls/AudioMixerPanel.qml
++++ b/modules/widgets/dashboard/controls/AudioMixerPanel.qml
+@@ -26,6 +26,7 @@ Item {
+         anchors.fill: parent
+         contentHeight: contentColumn.implicitHeight
+         clip: true
++        ScrollBar.vertical: StyledScrollBar {}
+ 
+         ColumnLayout {
+             id: contentColumn
+diff --git a/modules/widgets/dashboard/controls/BindsPanel.qml b/modules/widgets/dashboard/controls/BindsPanel.qml
+index a53e3582..a0032e3e 100644
+--- a/modules/widgets/dashboard/controls/BindsPanel.qml
++++ b/modules/widgets/dashboard/controls/BindsPanel.qml
+@@ -678,6 +678,7 @@ Item {
+         clip: true
+         boundsBehavior: Flickable.StopAtBounds
+         interactive: !root.editMode
++        ScrollBar.vertical: StyledScrollBar {}
+ 
+         // Horizontal slide + fade animation
+         opacity: root.editMode ? 0 : 1
+@@ -857,6 +858,7 @@ Item {
+             contentHeight: editContent.implicitHeight
+             clip: true
+             boundsBehavior: Flickable.StopAtBounds
++            ScrollBar.vertical: StyledScrollBar {}
+ 
+             ColumnLayout {
+                 id: editContent
+diff --git a/modules/widgets/dashboard/controls/BluetoothPanel.qml b/modules/widgets/dashboard/controls/BluetoothPanel.qml
+index 8570c939..04c9cd92 100644
+--- a/modules/widgets/dashboard/controls/BluetoothPanel.qml
++++ b/modules/widgets/dashboard/controls/BluetoothPanel.qml
+@@ -44,6 +44,7 @@ Item {
+         spacing: 4
+         cacheBuffer: 1000
+         reuseItems: true
++        ScrollBar.vertical: StyledScrollBar {}
+ 
+         model: BluetoothService.friendlyDeviceList
+ 
+diff --git a/modules/widgets/dashboard/controls/ColorPickerView.qml b/modules/widgets/dashboard/controls/ColorPickerView.qml
+index 9bd2ad02..a4ae18ab 100644
+--- a/modules/widgets/dashboard/controls/ColorPickerView.qml
++++ b/modules/widgets/dashboard/controls/ColorPickerView.qml
+@@ -288,9 +288,7 @@ Item {
+                 }
+             }
+ 
+-            ScrollBar.vertical: ScrollBar {
+-                policy: ScrollBar.AsNeeded
+-            }
++            ScrollBar.vertical: StyledScrollBar {}
+         }
+     }
+ 
+diff --git a/modules/widgets/dashboard/controls/CompositorPanel.qml b/modules/widgets/dashboard/controls/CompositorPanel.qml
+index 2347b0b8..e683be43 100644
+--- a/modules/widgets/dashboard/controls/CompositorPanel.qml
++++ b/modules/widgets/dashboard/controls/CompositorPanel.qml
+@@ -520,6 +520,7 @@ Item {
+         clip: true
+         boundsBehavior: Flickable.StopAtBounds
+         interactive: !root.colorPickerActive
++        ScrollBar.vertical: StyledScrollBar {}
+ 
+         // Horizontal slide + fade animation
+         opacity: root.colorPickerActive ? 0 : 1
+diff --git a/modules/widgets/dashboard/controls/EasyEffectsPanel.qml b/modules/widgets/dashboard/controls/EasyEffectsPanel.qml
+index b48af902..6e2393c5 100644
+--- a/modules/widgets/dashboard/controls/EasyEffectsPanel.qml
++++ b/modules/widgets/dashboard/controls/EasyEffectsPanel.qml
+@@ -25,6 +25,7 @@ Item {
+         anchors.fill: parent
+         contentHeight: mainColumn.implicitHeight
+         clip: true
++        ScrollBar.vertical: StyledScrollBar {}
+ 
+         ColumnLayout {
+             id: mainColumn
+diff --git a/modules/widgets/dashboard/controls/ModsPanel.qml b/modules/widgets/dashboard/controls/ModsPanel.qml
+index 6ee88c15..d6c71e5d 100644
+--- a/modules/widgets/dashboard/controls/ModsPanel.qml
++++ b/modules/widgets/dashboard/controls/ModsPanel.qml
+@@ -440,9 +440,7 @@ Item {
+         boundsBehavior: Flickable.StopAtBounds
+         interactive: root.confirmKind === ""
+ 
+-        ScrollBar.vertical: ScrollBar {
+-            policy: ScrollBar.AsNeeded
+-        }
++        ScrollBar.vertical: StyledScrollBar {}
+ 
+         ColumnLayout {
+             id: mainColumn
+diff --git a/modules/widgets/dashboard/controls/SettingsTab.qml b/modules/widgets/dashboard/controls/SettingsTab.qml
+index 57b16601..3e0331a2 100644
+--- a/modules/widgets/dashboard/controls/SettingsTab.qml
++++ b/modules/widgets/dashboard/controls/SettingsTab.qml
+@@ -375,6 +375,7 @@ Rectangle {
+                     contentHeight: sidebar.height
+                     clip: true
+                     boundsBehavior: Flickable.StopAtBounds
++                    ScrollBar.vertical: StyledScrollBar {}
+ 
+                     Behavior on contentY {
+                         enabled: Config.animDuration > 0 && !sidebarFlickable.moving
+diff --git a/modules/widgets/dashboard/controls/ShellPanel.qml b/modules/widgets/dashboard/controls/ShellPanel.qml
+index 9723b55d..7d8888a7 100644
+--- a/modules/widgets/dashboard/controls/ShellPanel.qml
++++ b/modules/widgets/dashboard/controls/ShellPanel.qml
+@@ -536,6 +536,7 @@ Item {
+         clip: true
+         boundsBehavior: Flickable.StopAtBounds
+         interactive: !root.colorPickerActive
++        ScrollBar.vertical: StyledScrollBar {}
+ 
+         // Horizontal slide + fade animation
+         opacity: root.colorPickerActive ? 0 : 1
+diff --git a/modules/widgets/dashboard/controls/SystemPanel.qml b/modules/widgets/dashboard/controls/SystemPanel.qml
+index 074d1730..56331c99 100644
+--- a/modules/widgets/dashboard/controls/SystemPanel.qml
++++ b/modules/widgets/dashboard/controls/SystemPanel.qml
+@@ -70,6 +70,7 @@ Item {
+         contentHeight: mainColumn.implicitHeight
+         clip: true
+         boundsBehavior: Flickable.StopAtBounds
++        ScrollBar.vertical: StyledScrollBar {}
+ 
+         ColumnLayout {
+             id: mainColumn
+diff --git a/modules/widgets/dashboard/controls/ThemePanel.qml b/modules/widgets/dashboard/controls/ThemePanel.qml
+index ac44b52a..7f420d53 100644
+--- a/modules/widgets/dashboard/controls/ThemePanel.qml
++++ b/modules/widgets/dashboard/controls/ThemePanel.qml
+@@ -159,6 +159,7 @@ Item {
+         clip: true
+         boundsBehavior: Flickable.StopAtBounds
+         interactive: !root.colorPickerActive
++        ScrollBar.vertical: StyledScrollBar {}
+ 
+         // Horizontal slide + fade animation
+         opacity: root.colorPickerActive ? 0 : 1
+@@ -1288,10 +1289,10 @@ Item {
+                                         }
+                                     }
+ 
+-                                    ScrollBar {
++                                    StyledScrollBar {
+                                         id: variantScrollBar
+                                         Layout.fillWidth: true
+-                                        Layout.preferredHeight: 8
++                                        Layout.preferredHeight: 10
+                                         orientation: Qt.Horizontal
+ 
+                                         position: variantFlickable.contentWidth > 0 ? variantFlickable.contentX / variantFlickable.contentWidth : 0
+@@ -1299,18 +1300,6 @@ Item {
+ 
+                                         property bool scrollBarPressed: false
+ 
+-                                        background: Rectangle {
+-                                            implicitHeight: 8
+-                                            color: Colors.surface
+-                                            radius: 4
+-                                        }
+-
+-                                        contentItem: Rectangle {
+-                                            implicitHeight: 8
+-                                            color: Styling.srItem("overprimary")
+-                                            radius: 4
+-                                        }
+-
+                                         onPressedChanged: {
+                                             scrollBarPressed = pressed;
+                                         }
+diff --git a/modules/widgets/dashboard/controls/WifiPanel.qml b/modules/widgets/dashboard/controls/WifiPanel.qml
+index d7bdf1db..0416bdf2 100644
+--- a/modules/widgets/dashboard/controls/WifiPanel.qml
++++ b/modules/widgets/dashboard/controls/WifiPanel.qml
+@@ -36,6 +36,7 @@ Item {
+         spacing: 4
+         cacheBuffer: 1000
+         reuseItems: true
++        ScrollBar.vertical: StyledScrollBar {}
+ 
+         model: NetworkService.friendlyWifiNetworks
+ 

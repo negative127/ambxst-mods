@@ -1,0 +1,37 @@
+--- a/modules/tools/ScreenshotTool.qml
++++ b/modules/tools/ScreenshotTool.qml
+@@ -96,12 +96,25 @@
+         }
+     ]
+ 
++    Timer {
++        id: loadingWatchdogTimer
++        interval: 3000
++        repeat: false
++        running: screenshotPopup.state === "loading"
++        onTriggered: {
++            console.warn("ScreenshotTool: loading timed out, auto-closing");
++            screenshotPopup.close();
++        }
++    }
++
+     function open() {
++        if (screenshotPopup.state === "active" || screenshotPopup.state === "processing") return;
+         if (modeGrid)
+             modeGrid.currentIndex = 0;
+         GlobalStates.screenshotCaptureMode = "region";
+ 
+         screenshotPopup.state = "loading";
++        mainFocusScope.forceActiveFocus();
+         
+         // Trigger freeze (Service will batch it for all monitors)
+         Screenshot.freezeScreen();
+@@ -111,7 +124,7 @@
+         screenshotPopup.state = "idle";
+         GlobalStates.screenshotToolVisible = false;
+         Screenshot.releaseFrozenFrames();
+-        if (Screenshot.captureMode === "ocr" || Screenshot.captureMode === "qr") {
++        if (Screenshot.captureMode === "ocr" || Screenshot.captureMode === "qr" || Screenshot.captureMode === "lens") {
+             Screenshot.captureMode = "normal";
+         }
+     }

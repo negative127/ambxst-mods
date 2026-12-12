@@ -1,0 +1,38 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Axenide/Ambxst/main/docs/mods/manifest.schema.json",
+  "manifestVersion": 1,
+  "id": "negative.dashboard-calendar-agenda",
+  "name": "Dashboard Calendar Agenda",
+  "version": "1.0.0",
+  "description": "Replaces the cramped Control Centre notification slot with a dedicated Calendar Agenda panel showing Today and Upcoming events, removes redundant off-screen agenda clutter below the calendar, and widens the Control Centre slightly to 960px.",
+  "license": "MIT",
+  "author": "negative",
+  "compatibility": {
+    "api": 1,
+    "ambxst": ">=1.3.0 <2.0.0"
+  },
+  "dependencies": [
+    "community.calendar-integration"
+  ],
+  "dependencySources": {
+    "community.calendar-integration": "https://github.com/flathead/ambxst-mods/tree/main/packages/calendar-integration"
+  },
+  "conflicts": [],
+  "commands": [],
+  "permissions": [],
+  "operations": [
+    {
+      "type": "overlay",
+      "source": "payload/modules/widgets/dashboard/widgets/calendar/CalendarAgendaPanel.qml",
+      "target": "modules/widgets/dashboard/widgets/calendar/CalendarAgendaPanel.qml"
+    },
+    {
+      "type": "patch",
+      "source": "patches/dashboard-view.patch"
+    },
+    {
+      "type": "patch",
+      "source": "patches/widgets-tab.patch"
+    }
+  ]
+}

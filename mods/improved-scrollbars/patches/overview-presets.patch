@@ -1,0 +1,80 @@
+diff --git a/modules/widgets/overview/OverviewPopup.qml b/modules/widgets/overview/OverviewPopup.qml
+index ea23135e..8d7c6e0b 100644
+--- a/modules/widgets/overview/OverviewPopup.qml
++++ b/modules/widgets/overview/OverviewPopup.qml
+@@ -338,7 +338,7 @@ PanelWindow {
+                 }
+             }
+ 
+-            ScrollBar {
++            StyledScrollBar {
+                 id: externalScrollBar
+                 anchors.centerIn: parent
+                 height: parent.height - 16
+@@ -361,26 +361,6 @@ PanelWindow {
+                         overviewLoader.item.flickable.contentY = position * overviewLoader.item.flickable.contentHeight;
+                     }
+                 }
+-
+-                contentItem: Rectangle {
+-                    implicitWidth: 12
+-                    radius: Styling.radius(-10)
+-                    color: externalScrollBar.pressed ? Styling.srItem("overprimary") : (externalScrollBar.hovered ? Qt.lighter(Styling.srItem("overprimary"), 1.2) : Styling.srItem("overprimary"))
+-
+-                    Behavior on color {
+-                        enabled: Config.animDuration > 0
+-                        ColorAnimation {
+-                            duration: Config.animDuration / 2
+-                        }
+-                    }
+-                }
+-
+-                background: Rectangle {
+-                    implicitWidth: 12
+-                    radius: Styling.radius(-10)
+-                    color: Colors.surfaceContainer
+-                    opacity: 0.3
+-                }
+             }
+         }
+     }
+diff --git a/modules/widgets/presets/PresetsPopup.qml b/modules/widgets/presets/PresetsPopup.qml
+index 5afcc42b..0cf3b090 100644
+--- a/modules/widgets/presets/PresetsPopup.qml
++++ b/modules/widgets/presets/PresetsPopup.qml
+@@ -172,7 +172,7 @@ PanelWindow {
+                 }
+             }
+ 
+-            ScrollBar {
++            StyledScrollBar {
+                 id: externalScrollBar
+                 anchors.centerIn: parent
+                 height: parent.height - 16
+@@ -195,26 +195,6 @@ PanelWindow {
+                         presetsLoader.item.flickable.contentY = position * presetsLoader.item.flickable.contentHeight;
+                     }
+                 }
+-
+-                contentItem: Rectangle {
+-                    implicitWidth: 12
+-                    radius: Styling.radius(-10)
+-                    color: externalScrollBar.pressed ? Styling.srItem("overprimary") : (externalScrollBar.hovered ? Qt.lighter(Styling.srItem("overprimary"), 1.2) : Styling.srItem("overprimary"))
+-
+-                    Behavior on color {
+-                        enabled: Config.animDuration > 0
+-                        ColorAnimation {
+-                            duration: Config.animDuration / 2
+-                        }
+-                    }
+-                }
+-
+-                background: Rectangle {
+-                    implicitWidth: 12
+-                    radius: Styling.radius(-10)
+-                    color: Colors.surfaceContainer
+-                    opacity: 0.3
+-                }
+             }
+         }
+     }

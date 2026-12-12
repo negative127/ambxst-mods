@@ -1,0 +1,1285 @@
+--- a/modules/lockscreen/LockScreen.qml
++++ b/modules/lockscreen/LockScreen.qml
+@@ -11,7 +11,7 @@
+ import qs.modules.corners
+ import qs.modules.theme
+ import qs.modules.globals
+-import qs.modules.widgets.dashboard.widgets
++import qs.modules.services
+ import qs.config
+ 
+ // Lock surface UI - shown on each screen when locked
+@@ -19,67 +19,192 @@
+     id: root
+ 
+     property bool startAnim: false
++    property bool isUnlocking: false
+     property bool authenticating: false
+     property string errorMessage: ""
++    property string pamErrorMessage: ""
+     property int failLockSecondsLeft: 0
++    property date currentTime: new Date()
++    property bool backdropKeepLive: false
++
++    readonly property int enterUiDuration: Config.animDuration > 0 ? Math.round(Config.animDuration * 1.25) : 0
++    readonly property int exitUiDuration: Config.animDuration > 0 ? Math.round(Config.animDuration * 0.65) : 0
++    readonly property int uiAnimDuration: root.isUnlocking ? root.exitUiDuration : root.enterUiDuration
++    readonly property int backdropDuration: Config.animDuration > 0
++        ? (root.isUnlocking ? Math.round(Config.animDuration * 0.85) : Math.round(Config.animDuration * 1.35))
++        : 0
++
++    readonly property bool isActiveSurface: {
++        if (LockscreenService.activeScreenName !== "")
++            return root.screen && root.screen.name === LockscreenService.activeScreenName;
++        return Quickshell.screens.length <= 1 || (root.screen && root.screen.name === Quickshell.screens[0].name);
++    }
++
++    readonly property bool mediaStacked: lockSettings.mediaPosition !== "corner"
++    readonly property bool pillShapes: lockSettings.shapeStyle === "pills"
++
++    readonly property string feedbackText: {
++        if (root.failLockSecondsLeft > 0) {
++            const m = Math.floor(root.failLockSecondsLeft / 60);
++            const s = root.failLockSecondsLeft % 60;
++            const dur = m > 0 ? (m + "m " + (s < 10 ? "0" : "") + s + "s") : (s + "s");
++            return "Locked out · Try again in " + dur;
++        }
++        return root.errorMessage;
++    }
+ 
+     // Always transparent - blur background handles the visuals
+     color: "transparent"
+ 
+-    // Wallpaper background con Blur integrado
+-    TintedWallpaper {
+-        id: wallpaperBackground
+-        anchors.fill: parent
+-        z: 1
+-        radius: 0
+-        tintEnabled: GlobalStates.wallpaperManager ? GlobalStates.wallpaperManager.tintEnabled : false
++    EditorialLockSettings {
++        id: lockSettings
++    }
+ 
+-        property string wallpaperPath: {
+-            var wp = root.screen ? GlobalStates.wallpaperForScreen(root.screen.name) : GlobalStates.wallpaperManager;
+-            return wp ? wp.effectiveWallpaper : "";
+-        }
++    Timer {
++        interval: 1000
++        running: GlobalStates.lockscreenVisible
++        repeat: true
++        onTriggered: root.currentTime = new Date()
++    }
+ 
+-        source: wallpaperPath ? "file://" + wallpaperPath : ""
++    Timer {
++        id: backdropSyncTimer
++        interval: Math.max(600, root.backdropDuration + 120)
++        repeat: false
++        onTriggered: root.backdropKeepLive = false
++    }
+ 
+-        onSourceChanged: {
+-            if (startAnim)
+-                root.syncLockscreenVideo();
+-        }
++    function pulseBackdropSync() {
++        root.backdropKeepLive = true;
++        backdropSyncTimer.restart();
++    }
+ 
+-        // Animación de opacidad (visibilidad)
+-        opacity: startAnim ? 1 : 0
++    // Off-screen frosted vibrant pass-through layer (occluded behind backdropGroup)
++    Item {
++        id: vibrantBackdrop
++        anchors.fill: parent
++        z: -1
+         visible: true
+ 
+-        Behavior on opacity {
+-            enabled: Config.animDuration > 0
+-            NumberAnimation {
+-                duration: Config.animDuration * 2
+-                easing.type: Easing.OutQuint
+-            }
++        ShaderEffectSource {
++            anchors.fill: parent
++            sourceItem: backdropGroup
++            hideSource: false
++            live: true
++            smooth: true
+         }
+ 
+-        // Efecto de Blur y Zoom mediante capa
+         layer.enabled: true
+         layer.effect: MultiEffect {
+             blurEnabled: true
+-            blur: startAnim ? 1 : 0
+-            blurMax: 64
++            blur: 0.85
++            blurMax: 48
++            saturation: 0.35
++            brightness: -0.05
+         }
++    }
+ 
+-        // Zoom animation
+-        property real zoomScale: startAnim ? 1.25 : 1.0
+-        transform: Scale {
+-            origin.x: wallpaperBackground.width / 2
+-            origin.y: wallpaperBackground.height / 2
+-            xScale: wallpaperBackground.zoomScale
+-            yScale: wallpaperBackground.zoomScale
++    // Opaque wallpaper + screencopy group sampled by vibrantBackdrop
++    Item {
++        id: backdropGroup
++        anchors.fill: parent
++        z: 0
++        clip: true
++
++        Rectangle {
++            anchors.fill: parent
++            z: -1
++            color: Colors.background
+         }
+ 
+-        Behavior on zoomScale {
+-            enabled: Config.animDuration > 0
+-            NumberAnimation {
+-                duration: Config.animDuration * 2
+-                easing.type: Easing.OutExpo
++        // Wallpaper background with smooth depth-of-field blur & subtle zoom
++        TintedWallpaper {
++            id: wallpaperBackground
++            anchors.fill: parent
++            z: 1
++            radius: 0
++            tintEnabled: GlobalStates.wallpaperManager ? GlobalStates.wallpaperManager.tintEnabled : false
++
++            property string wallpaperPath: {
++                const wp = root.screen ? GlobalStates.wallpaperForScreen(root.screen.name) : GlobalStates.wallpaperManager;
++                return wp ? wp.effectiveWallpaper : "";
++            }
++
++            source: wallpaperPath ? "file://" + wallpaperPath : ""
++
++            onSourceChanged: {
++                if (startAnim)
++                    root.syncLockscreenVideo();
++            }
++
++            opacity: (root.isUnlocking || !screencopyBackground.hasContent) ? 1.0 : (startAnim ? 1.0 : 0.0)
++            visible: true
++
++            Behavior on opacity {
++                enabled: Config.animDuration > 0 && !root.isUnlocking
++                NumberAnimation {
++                    duration: Math.max(180, Math.round(Config.animDuration * 0.75))
++                    easing.type: Easing.OutCubic
++                }
++            }
++
++            layer.enabled: true
++            layer.effect: MultiEffect {
++                blurEnabled: true
++                blur: startAnim ? lockSettings.blurAmount : 0
++                blurMax: 48
++
++                Behavior on blur {
++                    enabled: Config.animDuration > 0
++                    NumberAnimation {
++                        duration: Math.max(1, root.backdropDuration)
++                        easing.type: Easing.OutCubic
++                    }
++                }
++            }
++
++            property real zoomScale: startAnim ? 1.04 : 1.0
++            transform: Scale {
++                origin.x: wallpaperBackground.width / 2
++                origin.y: wallpaperBackground.height / 2
++                xScale: wallpaperBackground.zoomScale
++                yScale: wallpaperBackground.zoomScale
++            }
++
++            Behavior on zoomScale {
++                enabled: Config.animDuration > 0
++                NumberAnimation {
++                    duration: Math.max(1, root.backdropDuration)
++                    easing.type: Easing.OutCubic
++                }
++            }
++        }
++
++        // Screen capture fallback during lock entrance only (avoids fade-to-black on unlock)
++        ScreencopyView {
++            id: screencopyBackground
++            anchors.fill: parent
++            captureSource: root.screen
++            live: false
++            paintCursor: false
++            visible: startAnim && !root.isUnlocking
++            z: 0
++
++            property real zoomScale: startAnim ? 1.04 : 1.0
++
++            transform: Scale {
++                origin.x: screencopyBackground.width / 2
++                origin.y: screencopyBackground.height / 2
++                xScale: screencopyBackground.zoomScale
++                yScale: screencopyBackground.zoomScale
++            }
++
++            Behavior on zoomScale {
++                enabled: Config.animDuration > 0
++                NumberAnimation {
++                    duration: Math.max(1, root.backdropDuration)
++                    easing.type: Easing.OutCubic
++                }
+             }
+         }
+     }
+@@ -91,17 +216,31 @@
+     function syncLockscreenVideo() {
+         if (!wallpaperBackground.isVideo)
+             return;
+-        var wp = backgroundWallpaper();
+-        var targetPos = (wp && wp.activeVideo) ? wp.activeVideo.positionMs : 0;
++        const wp = backgroundWallpaper();
++        const targetPos = (wp && wp.activeVideo) ? wp.activeVideo.positionMs : 0;
+         wallpaperBackground.videoPlayAt(targetPos);
+     }
+ 
+     onStartAnimChanged: {
+-        if (startAnim)
++        pulseBackdropSync();
++        if (startAnim) {
+             syncLockscreenVideo();
++            if (root.isActiveSurface) {
++                authCard.refreshCapsLock();
++                Qt.callLater(() => authCard.focusInput());
++            }
++        }
++    }
++
++    onMediaStackedChanged: pulseBackdropSync()
++
++    onIsActiveSurfaceChanged: {
++        if (isActiveSurface && startAnim) {
++            authCard.refreshCapsLock();
++            Qt.callLater(() => authCard.focusInput());
++        }
+     }
+ 
+-    // Follow the background video while locked (seek to 0 on wallpaper sync)
+     Connections {
+         target: GlobalStates
+         function onVideoSyncTickChanged() {
+@@ -112,589 +251,460 @@
+         }
+     }
+ 
+-    // Soft drift correction against the background video
+     Timer {
+         id: videoDriftTimer
+         interval: 15000
+         running: startAnim && wallpaperBackground.isVideo
+         repeat: true
+         onTriggered: {
+-            var wp = backgroundWallpaper();
++            const wp = backgroundWallpaper();
+             if (!wp || !wp.activeVideo || !wallpaperBackground.isVideo)
+                 return;
+-            var diff = Math.abs(wallpaperBackground.videoPosition - wp.activeVideo.positionMs);
++            const diff = Math.abs(wallpaperBackground.videoPosition - wp.activeVideo.positionMs);
+             if (diff > 1500)
+                 wallpaperBackground.videoSeek(wp.activeVideo.positionMs);
+         }
+     }
+ 
+-    // Screen capture background (fondo absoluto con zoom sincronizado)
+-    ScreencopyView {
+-        id: screencopyBackground
++    // Clean subtle scrim
++    Rectangle {
++        id: dimOverlay
+         anchors.fill: parent
+-        captureSource: root.screen
+-        live: false
+-        paintCursor: false
+-        visible: startAnim  // Visible solo cuando startAnim es true
+-        z: 0  // Capa más baja - fondo absoluto
+-
+-        property real zoomScale: startAnim ? 1.25 : 1.0
++        z: 3
++        opacity: startAnim ? 1 : 0
++        color: "transparent"
+ 
+-        transform: Scale {
+-            origin.x: screencopyBackground.width / 2
+-            origin.y: screencopyBackground.height / 2
+-            xScale: screencopyBackground.zoomScale
+-            yScale: screencopyBackground.zoomScale
++        gradient: Gradient {
++            GradientStop {
++                position: 0.0
++                color: Qt.rgba(0, 0, 0, Math.min(0.85, lockSettings.dimOpacity + 0.14))
++            }
++            GradientStop {
++                position: 0.25
++                color: Qt.rgba(0, 0, 0, Math.min(0.82, lockSettings.dimOpacity))
++            }
++            GradientStop {
++                position: 0.62
++                color: Qt.rgba(0, 0, 0, Math.max(0.05, lockSettings.dimOpacity * 0.72))
++            }
++            GradientStop {
++                position: 1.0
++                color: Qt.rgba(0, 0, 0, Math.min(0.85, lockSettings.dimOpacity + 0.16))
++            }
+         }
+ 
+-        Behavior on zoomScale {
++        Behavior on opacity {
+             enabled: Config.animDuration > 0
+             NumberAnimation {
+-                duration: Config.animDuration * 2
+-                easing.type: Easing.OutExpo
++                duration: Math.max(1, root.backdropDuration)
++                easing.type: Easing.OutCubic
+             }
+         }
+     }
+ 
+-    // Overlay for dimming
+-    Rectangle {
+-        id: dimOverlay
++    // Active screen keyboard focus rescue & blank-area click catcher
++    Item {
++        id: keyboardRescue
+         anchors.fill: parent
+-        color: "black"
+-        opacity: startAnim ? 0.25 : 0
+-        z: 3
++        z: 1
++        focus: root.isActiveSurface && root.startAnim && !root.isUnlocking && !authCard.inputHasFocus
++
++        Keys.onPressed: event => {
++            authCard.feedTextAndFocus(event.text, event.key);
++            event.accepted = true;
++        }
++    }
+ 
+-        property real zoomScale: startAnim ? 1.1 : 1.0
++    MouseArea {
++        anchors.fill: parent
++        z: 4
++        enabled: root.isActiveSurface && root.startAnim && !root.isUnlocking
++        visible: root.isActiveSurface
++        onClicked: authCard.focusInput()
++    }
+ 
+-        transform: Scale {
+-            origin.x: dimOverlay.width / 2
+-            origin.y: dimOverlay.height / 2
+-            xScale: dimOverlay.zoomScale
+-            yScale: dimOverlay.zoomScale
++    // Secondary screen click-to-focus surface
++    MouseArea {
++        anchors.fill: parent
++        z: 5
++        enabled: !root.isActiveSurface
++        visible: !root.isActiveSurface
++        onClicked: {
++            if (root.screen && root.screen.name)
++                LockscreenService.activeScreenName = root.screen.name;
++        }
++    }
++
++    // Upper-Center: Floating date/weather text + Bold Hero Clock
++    LockClock {
++        id: heroClock
++        z: 10
++        anchors.horizontalCenter: parent.horizontalCenter
++        anchors.top: parent.top
++        anchors.topMargin: Math.round(parent.height * 0.14)
++        currentTime: root.currentTime
++        showSeconds: lockSettings.showSeconds
++        showMetaChips: root.isActiveSurface
++        clockFont: lockSettings.clockFont
++
++        opacity: startAnim ? (root.isActiveSurface ? 1 : 0.85) : 0
++        property real slideOffset: startAnim ? 0 : -24
++        transform: Translate {
++            y: heroClock.slideOffset
+         }
+ 
+         Behavior on opacity {
+             enabled: Config.animDuration > 0
+             NumberAnimation {
+-                duration: Config.animDuration * 2
+-                easing.type: Easing.OutQuint
++                duration: Math.max(1, root.uiAnimDuration)
++                easing.type: Easing.OutCubic
+             }
+         }
+ 
+-        Behavior on zoomScale {
++        Behavior on slideOffset {
+             enabled: Config.animDuration > 0
+             NumberAnimation {
+-                duration: Config.animDuration * 2
+-                easing.type: Easing.OutExpo
++                duration: Math.max(1, root.uiAnimDuration)
++                easing.type: Easing.OutCubic
+             }
+         }
+     }
+ 
+-    // Clock (center)
+-    Item {
+-        id: clockContainer
+-        anchors.centerIn: parent
+-        width: clockRow.width
+-        height: hoursText.height + (hoursText.height * 0.5)
++    // Secondary monitor quiet unlock prompt
++    LockSurface {
+         z: 10
++        visible: !root.isActiveSurface
++        backdrop: vibrantBackdrop
++        surfaceOpacity: lockSettings.surfaceOpacity
++        keepLive: root.backdropKeepLive
++        radius: root.pillShapes ? 18 : Styling.radius(-4)
++        anchors.horizontalCenter: parent.horizontalCenter
++        anchors.bottom: parent.bottom
++        anchors.bottomMargin: 36
++        height: 36
++        width: secondaryHintRow.implicitWidth + 24
++        opacity: startAnim ? 1 : 0
+ 
+-        property date currentTime: new Date()
++        Behavior on opacity {
++            enabled: Config.animDuration > 0
++            NumberAnimation {
++                duration: Math.max(1, root.uiAnimDuration)
++                easing.type: Easing.OutCubic
++            }
++        }
+ 
+-        Row {
+-            id: clockRow
+-            spacing: 0
+-            anchors.top: parent.top
++        RowLayout {
++            id: secondaryHintRow
++            anchors.centerIn: parent
++            spacing: 8
+ 
+             Text {
+-                id: hoursText
+-                text: Config.bar.use12hFormat ? (clockContainer.currentTime.getHours() % 12 || 12).toString() : Qt.formatTime(clockContainer.currentTime, "hh")
+-                font.family: "League Gothic"
+-                font.pixelSize: 240
+-                color: Colors.primaryFixed
+-                antialiasing: true
+-                opacity: startAnim ? 1 : 0
+-
+-                property real slideOffset: startAnim ? 0 : -150
+-
+-                transform: Translate {
+-                    y: hoursText.slideOffset
+-                }
+-
+-                layer.enabled: true
+-                layer.effect: BgShadow {}
+-
+-                Behavior on opacity {
+-                    enabled: Config.animDuration > 0
+-                    NumberAnimation {
+-                        duration: Config.animDuration * 2
+-                        easing.type: Easing.OutExpo
+-                    }
+-                }
+-
+-                Behavior on slideOffset {
+-                    enabled: Config.animDuration > 0
+-                    NumberAnimation {
+-                        duration: Config.animDuration * 2
+-                        easing.type: Easing.OutExpo
+-                    }
+-                }
++                text: Icons.lock
++                font.family: Icons.font
++                font.pixelSize: 14
++                color: Styling.srItem("overprimary")
+             }
+ 
+             Text {
+-                id: minutesText
+-                text: Qt.formatTime(clockContainer.currentTime, "mm")
+-                font.family: "League Gothic"
+-                font.pixelSize: 240
+-                color: Colors.primaryFixedDim
+-                antialiasing: true
+-                anchors.verticalCenter: undefined
+-                anchors.top: hoursText.top
+-                anchors.topMargin: hoursText.height * 0.5
+-                opacity: startAnim ? 1 : 0
+-
+-                property real slideOffset: startAnim ? 0 : 150
+-
+-                transform: Translate {
+-                    y: minutesText.slideOffset
+-                }
+-
+-                layer.enabled: true
+-                layer.effect: BgShadow {}
+-
+-                Behavior on opacity {
+-                    enabled: Config.animDuration > 0
+-                    NumberAnimation {
+-                        duration: Config.animDuration * 2
+-                        easing.type: Easing.OutExpo
+-                    }
+-                }
+-
+-                Behavior on slideOffset {
+-                    enabled: Config.animDuration > 0
+-                    NumberAnimation {
+-                        duration: Config.animDuration * 2
+-                        easing.type: Easing.OutExpo
+-                    }
+-                }
++                text: "Click to unlock on this display"
++                font.family: Config.theme.font
++                font.pixelSize: Config.theme.fontSize
++                font.bold: true
++                color: Colors.overBackground
+             }
++        }
++    }
+ 
+-            Text {
+-                id: amPmText
+-                text: Config.bar.use12hFormat ? Qt.formatTime(clockContainer.currentTime, "ap").toLowerCase() : ""
+-                font.family: "League Gothic"
+-                font.pixelSize: 100
+-                color: hoursText.color
+-                antialiasing: true
+-                anchors.top: hoursText.top
+-                anchors.topMargin: hoursText.height * 0.35 
+-                visible: Config.bar.use12hFormat
+-                opacity: startAnim ? 1 : 0
++    // Top-right: Single compact status bar
++    LockStatusStrip {
++        id: statusStrip
++        z: 10
++        visible: root.isActiveSurface
++        lockActive: root.startAnim && root.isActiveSurface
++        backdrop: vibrantBackdrop
++        surfaceOpacity: lockSettings.surfaceOpacity
++        keepLive: root.backdropKeepLive
++        pillShape: root.pillShapes
++        anchors.right: parent.right
++        anchors.top: parent.top
++        anchors.rightMargin: 16
++        anchors.topMargin: 16
+ 
+-                property real slideOffset: startAnim ? 0 : -150
++        opacity: startAnim ? 1 : 0
++        property real slideOffset: startAnim ? 0 : -20
++        transform: Translate {
++            y: statusStrip.slideOffset
++        }
+ 
+-                transform: Translate {
+-                    y: amPmText.slideOffset
+-                }
++        Behavior on opacity {
++            enabled: Config.animDuration > 0
++            NumberAnimation {
++                duration: Math.max(1, root.uiAnimDuration)
++                easing.type: Easing.OutCubic
++            }
++        }
+ 
+-                layer.enabled: true
+-                layer.effect: BgShadow {}
++        Behavior on slideOffset {
++            enabled: Config.animDuration > 0
++            NumberAnimation {
++                duration: Math.max(1, root.uiAnimDuration)
++                easing.type: Easing.OutCubic
++            }
++        }
++    }
+ 
+-                Behavior on opacity {
+-                    enabled: Config.animDuration > 0
+-                    NumberAnimation {
+-                        duration: Config.animDuration * 2
+-                        easing.type: Easing.OutExpo
+-                    }
+-                }
++    // Floating error / faillock bar cleanly above the center stack
++    LockSurface {
++        id: feedbackPill
++        z: 13
++        anchors.horizontalCenter: parent.horizontalCenter
++        anchors.bottom: (root.mediaStacked && mediaCard.visible) ? mediaCard.top : authCard.top
++        anchors.bottomMargin: root.feedbackText !== "" ? 10 : 0
++        backdrop: vibrantBackdrop
++        surfaceOpacity: Math.min(0.88, lockSettings.surfaceOpacity + 0.20)
++        keepLive: root.backdropKeepLive
++        errorState: true
++        radius: root.pillShapes ? 16 : Styling.radius(-4)
++        width: Math.min(424, feedbackRow.implicitWidth + 24)
++        height: 32
++        visible: root.isActiveSurface && opacity > 0
++        opacity: root.feedbackText !== "" ? 1 : 0
+ 
+-                Behavior on slideOffset {
+-                    enabled: Config.animDuration > 0
+-                    NumberAnimation {
+-                        duration: Config.animDuration * 2
+-                        easing.type: Easing.OutExpo
+-                    }
+-                }
+-            }
++        Behavior on opacity {
++            enabled: Config.animDuration > 0
++            NumberAnimation { duration: Config.animDuration / 2; easing.type: Easing.OutQuart }
+         }
+ 
+-        Timer {
+-            interval: 1000
+-            running: true
+-            repeat: true
+-            onTriggered: clockContainer.currentTime = new Date()
++        Behavior on anchors.bottomMargin {
++            enabled: Config.animDuration > 0
++            NumberAnimation { duration: Config.animDuration; easing.type: Easing.OutExpo }
+         }
+-    }
+ 
+-    // Music player (slides from left)
+-    Item {
+-        id: playerContainer
+-        z: 10
++        RowLayout {
++            id: feedbackRow
++            anchors.centerIn: parent
++            spacing: 6
+ 
+-        property bool isTopPosition: Config.lockscreen.position === "top"
++            Text {
++                text: Icons.alert
++                font.family: Icons.font
++                font.pixelSize: 14
++                color: Colors.error
++            }
+ 
+-        anchors {
+-            left: parent.left
+-            leftMargin: startAnim ? 32 : -(playerContainer.width + 64)
+-            top: isTopPosition ? parent.top : undefined
+-            topMargin: isTopPosition ? 32 : 0
+-            bottom: !isTopPosition ? parent.bottom : undefined
+-            bottomMargin: !isTopPosition ? 32 : 0
++            Text {
++                text: root.feedbackText
++                font.family: Config.theme.font
++                font.pixelSize: Styling.fontSize(-1)
++                font.bold: true
++                color: Colors.error
++                elide: Text.ElideRight
++                Layout.maximumWidth: 376
++            }
+         }
+-        width: 350
+-        height: playerContent.height
++    }
+ 
++    // Media Card (switchable between Stacked Above Auth and Bottom-Left Corner)
++    LockMediaCard {
++        id: mediaCard
++        z: 11
++        visible: root.isActiveSurface && MprisController.activePlayer !== null
++        backdrop: vibrantBackdrop
++        surfaceOpacity: lockSettings.surfaceOpacity
++        keepLive: root.backdropKeepLive
++        pillShape: root.pillShapes
++        anchors.left: root.mediaStacked ? undefined : parent.left
++        anchors.leftMargin: root.mediaStacked ? 0 : (startAnim ? 16 : -(mediaCard.width + 32))
++        anchors.horizontalCenter: root.mediaStacked ? parent.horizontalCenter : undefined
++        anchors.bottom: root.mediaStacked ? authCard.top : parent.bottom
++        anchors.bottomMargin: root.mediaStacked ? (startAnim ? 12 : -20) : (startAnim ? 16 : -80)
+         opacity: startAnim ? 1 : 0
+ 
+         Behavior on anchors.leftMargin {
+             enabled: Config.animDuration > 0
+             NumberAnimation {
+-                duration: Config.animDuration * 2
+-                easing.type: Easing.OutExpo
++                duration: Math.max(1, root.uiAnimDuration)
++                easing.type: Easing.OutCubic
+             }
+         }
+ 
+-        Behavior on opacity {
++        Behavior on anchors.bottomMargin {
+             enabled: Config.animDuration > 0
+             NumberAnimation {
+-                duration: Config.animDuration * 2
+-                easing.type: Easing.OutQuad
++                duration: Math.max(1, root.uiAnimDuration)
++                easing.type: Easing.OutCubic
+             }
+         }
+ 
+-        LockPlayer {
+-            id: playerContent
+-            width: parent.width
++        Behavior on opacity {
++            enabled: Config.animDuration > 0
++            NumberAnimation {
++                duration: Math.max(1, root.uiAnimDuration)
++                easing.type: Easing.OutCubic
++            }
+         }
+     }
+ 
+-    // Password input container (slides from top or bottom)
+-    Item {
+-        id: passwordContainer
+-        z: 10
+-
+-        property bool isTopPosition: Config.lockscreen.position === "top"
++    // Lower-Center: Dominant 424x70 open-glass Auth Card (richer dim for focus hierarchy)
++    LockAuthCard {
++        id: authCard
++        z: 12
++        visible: root.isActiveSurface
++        backdrop: vibrantBackdrop
++        surfaceOpacity: Math.min(0.86, lockSettings.surfaceOpacity + 0.12)
++        keepLive: root.backdropKeepLive
++        pillShape: root.pillShapes
++        anchors.horizontalCenter: parent.horizontalCenter
++        anchors.bottom: parent.bottom
++        anchors.bottomMargin: startAnim ? 44 : -80
+ 
+-        anchors {
+-            horizontalCenter: parent.horizontalCenter
+-            top: isTopPosition ? parent.top : undefined
+-            topMargin: isTopPosition ? (startAnim ? 32 : -80) : 0
+-            bottom: !isTopPosition ? parent.bottom : undefined
+-            bottomMargin: !isTopPosition ? (startAnim ? 32 : -80) : 0
+-        }
+-        width: 350
+-        height: 96
++        username: usernameCollector.text.trim()
++        authenticating: root.authenticating
++        errorMessage: root.errorMessage
++        failLockSecondsLeft: root.failLockSecondsLeft
+ 
+         opacity: startAnim ? 1 : 0
+-        scale: startAnim ? 1 : 0.92
+-
+-        Behavior on anchors.topMargin {
+-            enabled: Config.animDuration > 0
+-            NumberAnimation {
+-                duration: Config.animDuration * 2
+-                easing.type: Easing.OutExpo
+-            }
+-        }
++        scale: startAnim ? 1 : 0.96
+ 
+         Behavior on anchors.bottomMargin {
+             enabled: Config.animDuration > 0
+             NumberAnimation {
+-                duration: Config.animDuration * 2
+-                easing.type: Easing.OutExpo
++                duration: Math.max(1, root.uiAnimDuration)
++                easing.type: Easing.OutCubic
+             }
+         }
+ 
+         Behavior on opacity {
+             enabled: Config.animDuration > 0
+             NumberAnimation {
+-                duration: Config.animDuration * 2
+-                easing.type: Easing.OutQuad
++                duration: Math.max(1, root.uiAnimDuration)
++                easing.type: Easing.OutCubic
+             }
+         }
+ 
+         Behavior on scale {
+             enabled: Config.animDuration > 0
+             NumberAnimation {
+-                duration: Config.animDuration * 2
+-                easing.type: Easing.OutBack
+-                easing.overshoot: 1.2
++                duration: Math.max(1, root.uiAnimDuration)
++                easing.type: Easing.OutCubic
+             }
+         }
+ 
+-        // Password input with avatar
+-        StyledRect {
+-            id: passwordInputBox
+-            variant: "bg"
+-            anchors.centerIn: parent
+-            width: parent.width
+-            height: 96
+-            radius: Config.roundness > 0 ? (height / 2) * (Config.roundness / 16) : 0
+-
+-            property real shakeOffset: 0
+-            property bool showError: false
+-
+-            transform: Translate {
+-                x: passwordInputBox.shakeOffset
+-            }
+-
+-            Row {
+-                anchors.fill: parent
+-                anchors.leftMargin: 16
+-                anchors.rightMargin: 24
+-                spacing: 12
+-
+-                // Avatar (64x64)
+-                Rectangle {
+-                    id: avatarContainer
+-                    width: 64
+-                    height: 64
+-                    radius: Config.roundness > 0 ? (height / 2) * (Config.roundness / 16) : 0
+-                    color: "transparent"
+-                    anchors.verticalCenter: parent.verticalCenter
+-
+-                    Image {
+-                        mipmap: true
+-                        id: userAvatar
+-                        anchors.fill: parent
+-                        source: `file://${Quickshell.env("HOME")}/.face.icon`
+-                        fillMode: Image.PreserveAspectCrop
+-                        smooth: true
+-                        asynchronous: true
+-                        visible: status === Image.Ready
+-
+-                        layer.enabled: true
+-                        layer.effect: MultiEffect {
+-                            maskEnabled: true
+-                            maskThresholdMin: 0.5
+-                            maskSpreadAtMin: 1.0
+-                            maskSource: ShaderEffectSource {
+-                                sourceItem: Rectangle {
+-                                    width: userAvatar.width
+-                                    height: userAvatar.height
+-                                    radius: Config.roundness > 0 ? (height / 2) * (Config.roundness / 16) : 0
+-                                }
+-                            }
+-                        }
+-                    }
++        onClearErrorRequested: {
++            root.errorMessage = "";
++            root.pamErrorMessage = "";
++        }
+ 
+-                    // Fallback icon if image not found
+-                    Text {
+-                        anchors.centerIn: parent
+-                        text: "👤"
+-                        font.pixelSize: 32
+-                        visible: userAvatar.status !== Image.Ready
+-                    }
+-                }
++        onSubmitRequested: password => {
++            if (root.authenticating || password.length === 0)
++                return;
++            authPasswordHolder.password = password;
++            root.authenticating = true;
++            root.errorMessage = "";
++            root.pamErrorMessage = "";
++            pamAuth.start();
++        }
+ 
+-                // Password field
+-                StyledRect {
+-                    id: passwordFieldBg
+-                    width: parent.width - avatarContainer.width - parent.spacing
+-                    height: 48
+-                    anchors.verticalCenter: parent.verticalCenter
+-                    variant: passwordInputBox.showError ? "error" : "common"
+-                    radius: Config.roundness > 0 ? (height / 2) * (Config.roundness / 16) : 0
+-
+-                    RowLayout {
+-                        anchors.fill: parent
+-                        anchors.leftMargin: 16
+-                        anchors.rightMargin: 32
+-                        spacing: 8
+-
+-                        // User icon / Spinner
+-                        Text {
+-                            id: userIcon
+-                            text: authenticating ? Icons.circleNotch : Icons.user
+-                            font.family: Icons.font
+-                            font.pixelSize: 24
+-                            color: passwordFieldBg.item
+-                            Layout.preferredWidth: 24
+-                            Layout.preferredHeight: 24
+-                            Layout.alignment: Qt.AlignVCenter
+-                            z: 10
+-                            rotation: 0
+-
+-                            Behavior on color {
+-                                enabled: Config.animDuration > 0
+-                                ColorAnimation {
+-                                    duration: Config.animDuration
+-                                    easing.type: Easing.OutCubic
+-                                }
+-                            }
+-
+-                            Timer {
+-                                id: spinnerTimer
+-                                interval: 100
+-                                repeat: true
+-                                running: authenticating
+-                                onTriggered: {
+-                                    userIcon.rotation = (userIcon.rotation + 45) % 360;
+-                                }
+-                            }
+-
+-                            onTextChanged: {
+-                                if (userIcon.text === Icons.user) {
+-                                    userIcon.rotation = 0;
+-                                }
+-                            }
+-                        }
+-
+-                        // Text field
+-                        TextField {
+-                            id: passwordInput
+-                            Layout.fillWidth: true
+-                            Layout.alignment: Qt.AlignVCenter
+-                            placeholderText: usernameCollector.text.trim()
+-                            placeholderTextColor: Qt.rgba(passwordFieldBg.item.r, passwordFieldBg.item.g, passwordFieldBg.item.b, 0.5)
+-                            font.family: Config.theme.font
+-                            font.pixelSize: Styling.fontSize(0)
+-                            color: passwordFieldBg.item
+-                            background: null
+-                            echoMode: TextInput.Password
+-                            verticalAlignment: TextInput.AlignVCenter
+-                            enabled: !authenticating
+-
+-                            Behavior on color {
+-                                enabled: Config.animDuration > 0
+-                                ColorAnimation {
+-                                    duration: Config.animDuration
+-                                    easing.type: Easing.OutCubic
+-                                }
+-                            }
+-
+-                            Behavior on placeholderTextColor {
+-                                enabled: Config.animDuration > 0
+-                                ColorAnimation {
+-                                    duration: Config.animDuration
+-                                    easing.type: Easing.OutQuad
+-                                }
+-                            }
+-
+-                            onAccepted: {
+-                                if (passwordInput.text.trim() === "")
+-                                    return;
+-
+-                                // Guardar contraseña y limpiar campo inmediatamente
+-                                authPasswordHolder.password = passwordInput.text;
+-                                passwordInput.text = "";
+-
+-                                authenticating = true;
+-                                errorMessage = "";
+-                                pamAuth.start();
+-                            }
+-                        }
+-                    }
+-                }
++        onEscapePressed: powerCluster.clearPending()
++    }
++
++    // Bottom-right: Quiet compact power cluster
++    LockPowerCluster {
++        id: powerCluster
++        z: 10
++        visible: root.isActiveSurface
++        backdrop: vibrantBackdrop
++        surfaceOpacity: lockSettings.surfaceOpacity
++        keepLive: root.backdropKeepLive
++        pillShape: root.pillShapes
++        anchors.right: parent.right
++        anchors.bottom: parent.bottom
++        anchors.rightMargin: startAnim ? 16 : -(powerCluster.width + 32)
++        anchors.bottomMargin: 16
++        confirmActions: lockSettings.confirmPowerActions
++        opacity: startAnim ? 1 : 0
++
++        Behavior on anchors.rightMargin {
++            enabled: Config.animDuration > 0
++            NumberAnimation {
++                duration: Math.max(1, root.uiAnimDuration)
++                easing.type: Easing.OutCubic
+             }
++        }
+ 
+-            SequentialAnimation {
+-                id: wrongPasswordAnim
+-                ScriptAction {
+-                    script: {
+-                        passwordInputBox.showError = true;
+-                    }
+-                }
+-                NumberAnimation {
+-                    target: passwordInputBox
+-                    property: "shakeOffset"
+-                    to: 10
+-                    duration: 50
+-                    easing.type: Easing.InOutQuad
+-                }
+-                NumberAnimation {
+-                    target: passwordInputBox
+-                    property: "shakeOffset"
+-                    to: -10
+-                    duration: 100
+-                    easing.type: Easing.InOutQuad
+-                }
+-                NumberAnimation {
+-                    target: passwordInputBox
+-                    property: "shakeOffset"
+-                    to: 10
+-                    duration: 100
+-                    easing.type: Easing.InOutQuad
+-                }
+-                NumberAnimation {
+-                    target: passwordInputBox
+-                    property: "shakeOffset"
+-                    to: 0
+-                    duration: 50
+-                    easing.type: Easing.InOutQuad
+-                }
+-                ScriptAction {
+-                    script: {
+-                        passwordInput.text = "";
+-                        authenticating = false;
+-                        passwordInputBox.showError = false;
+-                    }
+-                }
++        Behavior on opacity {
++            enabled: Config.animDuration > 0
++            NumberAnimation {
++                duration: Math.max(1, root.uiAnimDuration)
++                easing.type: Easing.OutCubic
+             }
+         }
+     }
+ 
+-// Timer to unlock after exit animation
+-Timer {
+-    id: unlockTimer
+-    // A Timer with interval 0 never fires in Qt; ensure a minimum interval
+-    interval: Config.animDuration > 0 ? Config.animDuration * 2 : 1
+-    onTriggered: {
+-        GlobalStates.lockscreenVisible = false;
++    // Top-center: Transient OSD (hidden when idle)
++    LockOsd {
++        id: lockOsd
++        z: 150
++        anchors.horizontalCenter: parent.horizontalCenter
++        anchors.top: parent.top
++        anchors.topMargin: 16
++        targetScreen: root.screen
++        lockActive: root.startAnim
++        backdrop: vibrantBackdrop
++        surfaceOpacity: Math.min(0.85, lockSettings.surfaceOpacity + 0.08)
++        keepLive: root.backdropKeepLive
++        pillShape: root.pillShapes
+     }
+-}
+ 
+-    // Processes for user info
+-    Process {
+-        id: usernameProc
+-        command: ["whoami"]
+-        running: true
+-
+-        stdout: StdioCollector {
+-            id: usernameCollector
+-            waitForEnd: true
++    // Timer to unlock after snappy unblur/unzoom exit animation
++    Timer {
++        id: unlockTimer
++        interval: Config.animDuration > 0 ? Math.round(Config.animDuration * 0.90) : 1
++        onTriggered: {
++            GlobalStates.lockscreenVisible = false;
+         }
+     }
+ 
++    // Process for user info
+     Process {
+-        id: hostnameProc
+-        command: ["hostname"]
++        id: usernameProc
++        command: ["whoami"]
+         running: true
+ 
+         stdout: StdioCollector {
+-            id: hostnameCollector
++            id: usernameCollector
+             waitForEnd: true
+         }
+     }
+ 
+-    // Holder temporal para la contraseña durante autenticación
++    // Temporary password holder during PAM authentication
+     QtObject {
+         id: authPasswordHolder
+         property string password: ""
+     }
+ 
+-    // Proceso para verificar tiempo de faillock
++    // Check faillock remaining seconds
+     Process {
+         id: failLockCheck
+-        command: ["bash", "-c", `faillock --user '${usernameCollector.text.trim().replace(/'/g, "'\\''")}' 2>/dev/null | grep -oP 'left \\K[0-9]+' | head -1`]
++        command: ["faillock", "--user", usernameCollector.text.trim()]
+         running: false
+ 
+         stdout: StdioCollector {
+             id: failLockCollector
+ 
+             onStreamFinished: {
+-                const output = text.trim();
+-                const seconds = parseInt(output);
+-
++                const match = text.match(/left\s+([0-9]+)/i);
++                const seconds = match ? parseInt(match[1], 10) : NaN;
+                 if (!isNaN(seconds) && seconds > 0) {
+-                    failLockSecondsLeft = seconds;
+-                    failLockCountdown.start();
++                    root.failLockSecondsLeft = seconds;
++                    failLockCountdown.restart();
+                 } else {
+-                    failLockSecondsLeft = 0;
++                    root.failLockSecondsLeft = 0;
+                 }
+             }
+         }
+     }
+ 
+-    // Timer para actualizar el countdown de faillock
+     Timer {
+         id: failLockCountdown
+         interval: 1000
+@@ -702,54 +712,51 @@
+         running: false
+ 
+         onTriggered: {
+-            if (failLockSecondsLeft > 0) {
+-                failLockSecondsLeft--;
++            if (root.failLockSecondsLeft > 0) {
++                root.failLockSecondsLeft--;
+             } else {
+                 stop();
+-                errorMessage = "";
++                root.errorMessage = "";
+             }
+         }
+     }
+ 
+-    // PAM authentication process
++    // PAM authentication context
+     PamContext {
+         id: pamAuth
+-        // Use custom PAM config for lockscreen authentication
+         configDirectory: Qt.resolvedUrl("../../config/pam").toString().replace("file://", "")
+         config: "password.conf"
+ 
+         onPamMessage: {
+             console.log("PAM Message:", this.message, "Type:", this.messageType, "Required:", this.responseRequired);
+             if (this.responseRequired) {
+-                // pam_unix asks for password, respond with stored password
+                 this.respond(authPasswordHolder.password);
++            } else if (this.message && this.message.trim() !== "") {
++                root.pamErrorMessage = this.message.trim();
+             }
+         }
+ 
+         onCompleted: result => {
+-            // Limpiar contraseña
+             authPasswordHolder.password = "";
+ 
+             if (result === PamResult.Success) {
+-                // Autenticación exitosa - trigger exit animation
+-                startAnim = false;
+-
+-                // Wait for exit animation, then unlock
++                root.isUnlocking = true;
++                root.startAnim = false;
+                 unlockTimer.start();
+-
+-                errorMessage = "";
+-                authenticating = false;
++                root.errorMessage = "";
++                root.pamErrorMessage = "";
++                root.failLockSecondsLeft = 0;
++                failLockCountdown.stop();
++                root.authenticating = false;
+             } else {
+-                // Error de autenticación
+-                errorMessage = "Authentication failed";
++                root.authenticating = false;
++                root.errorMessage = root.pamErrorMessage !== "" ? root.pamErrorMessage : "Authentication failed";
+                 console.warn("PAM auth failed with result:", result);
+-                if (Config.animDuration > 0) {
+-                    wrongPasswordAnim.start();
+-                } else {
+-                    passwordInput.text = "";
+-                    authenticating = false;
+-                    passwordInputBox.showError = false;
++                if (usernameCollector.text.trim() !== "") {
++                    failLockCheck.running = false;
++                    failLockCheck.running = true;
+                 }
++                authCard.triggerFailureFeedback();
+             }
+         }
+     }
+@@ -791,13 +798,24 @@
+         z: 100
+     }
+ 
+-    // Initialize when component is created (when lock becomes active)
+     Component.onCompleted: {
+-        // Capture screen immediately
+-        screencopyBackground.captureFrame();
++        if (LockscreenService.activeScreenName === "")
++            LockscreenService.activeScreenName = LockscreenService.resolveDefaultScreenName();
+ 
+-        // Start animations
++        root.isUnlocking = false;
+         startAnim = true;
+-        passwordInput.forceActiveFocus();
++        Qt.callLater(() => {
++            if (!screencopyBackground.hasContent)
++                screencopyBackground.captureFrame();
++        });
++
++        if (root.isActiveSurface) {
++            authCard.refreshCapsLock();
++            authCard.focusInput();
++        }
++    }
++
++    Component.onDestruction: {
++        authPasswordHolder.password = "";
+     }
+ }

@@ -1,0 +1,51 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Axenide/Ambxst/main/docs/mods/settings.schema.json",
+  "version": 1,
+  "fields": [
+    {
+      "key": "enabled",
+      "label": "Enable Notification Sounds",
+      "description": "Play a sound when incoming desktop notifications arrive (respects Do Not Disturb).",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "key": "soundPreset",
+      "label": "Sound Source",
+      "description": "Follow KDE's Sound Theme GUI (kcmshell6 kcm_soundtheme), pick a built-in sound, or use a custom file path below.",
+      "type": "enum",
+      "default": "kde-theme",
+      "options": [
+        { "label": "Follow System / KDE Sound Theme", "value": "kde-theme" },
+        { "label": "Ocean — Message", "value": "ocean-message" },
+        { "label": "Ocean — Complete", "value": "ocean-complete" },
+        { "label": "Ocean — Bell", "value": "ocean-bell" },
+        { "label": "Freedesktop — Message", "value": "freedesktop-message" },
+        { "label": "Freedesktop — Complete", "value": "freedesktop-complete" },
+        { "label": "Freedesktop — Bell", "value": "freedesktop-bell" },
+        { "label": "Custom File Path (set below)", "value": "custom" }
+      ]
+    },
+    {
+      "key": "customSoundPath",
+      "label": "Custom Sound File Path",
+      "description": "Path to a .oga, .ogg, .wav, or .mp3 file (used when Sound Source is Custom File Path).",
+      "type": "string",
+      "default": ""
+    },
+    {
+      "key": "skipCalendar",
+      "label": "Skip Ambxst Calendar",
+      "description": "Avoid double sound for Ambxst Calendar alerts, which play their own audio.",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "key": "playOnInternal",
+      "label": "Play on Internal Notifications",
+      "description": "Also play sound for Ambxst internal alerts (screenshots, presets, etc.).",
+      "type": "boolean",
+      "default": false
+    }
+  ]
+}

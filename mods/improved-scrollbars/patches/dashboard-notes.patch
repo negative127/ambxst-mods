@@ -1,0 +1,48 @@
+diff --git a/modules/widgets/dashboard/notes/NotesTab.qml b/modules/widgets/dashboard/notes/NotesTab.qml
+index 78aa2a62..6dee5550 100644
+--- a/modules/widgets/dashboard/notes/NotesTab.qml
++++ b/modules/widgets/dashboard/notes/NotesTab.qml
+@@ -1277,9 +1277,7 @@ Item {
+                     }
+                 }
+ 
+-                ScrollBar.vertical: ScrollBar {
+-                    active: true
+-                }
++                ScrollBar.vertical: StyledScrollBar {}
+ 
+                 highlight: Item {
+                     width: resultsList.width
+@@ -2848,9 +2846,7 @@ Item {
+                         }
+                     }
+ 
+-                    ScrollBar.vertical: ScrollBar {
+-                        active: true
+-                    }
++                    ScrollBar.vertical: StyledScrollBar {}
+                 }
+             }
+         }
+@@ -3369,9 +3365,7 @@ Item {
+                             }
+                         }
+ 
+-                        ScrollBar.vertical: ScrollBar {
+-                            active: true
+-                        }
++                        ScrollBar.vertical: StyledScrollBar {}
+                     }
+                 }
+ 
+@@ -3424,9 +3418,7 @@ Item {
+                             selectByMouse: true
+                         }
+ 
+-                        ScrollBar.vertical: ScrollBar {
+-                            active: true
+-                        }
++                        ScrollBar.vertical: StyledScrollBar {}
+                     }
+                 }
+             }

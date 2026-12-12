@@ -1,0 +1,11 @@
+diff --git a/modules/services/Notifications.qml b/modules/services/Notifications.qml
+--- a/modules/services/Notifications.qml
++++ b/modules/services/Notifications.qml
+@@ -193,6 +193,7 @@
+         else next[index] = notification;
+         list = next;
+         notify(notification);
++        NotificationSoundService.playFor(notification, !!notification.ownerToken, root.silent);
+         return notification;
+     }
+ 

@@ -1,0 +1,8 @@
+--- a/modules/widgets/presets/PresetsButton.qml
++++ b/modules/widgets/presets/PresetsButton.qml
+@@ -7,4 +7,5 @@ import qs.modules.theme
+ 
+ ToggleButton {
++    visible: false
+     buttonIcon: Icons.magicWand
+     tooltipText: I18n.t("bar.tooltip.presets")

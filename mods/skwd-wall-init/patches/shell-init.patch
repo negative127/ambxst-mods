@@ -1,0 +1,12 @@
+diff --git a/shell.qml b/shell.qml
+index 0000000..1111111 100644
+--- a/shell.qml
++++ b/shell.qml
+@@ -335,6 +335,7 @@ ShellRoot {
+         Component.onCompleted: {
+             // Critical services — init immediately (next tick)
+             Qt.callLater(() => {
++                if (typeof SkwdWall !== "undefined") { let _s = SkwdWall.active; }
+                 let _ = CaffeineClient.inhibit;
+                 _ = IdleService.lockCmd; // Force init
+                 _ = GlobalShortcuts.appId; // Force init (IPC pipe listener)

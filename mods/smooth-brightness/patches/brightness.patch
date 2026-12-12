@@ -1,0 +1,72 @@
+--- a/modules/services/Brightness.qml
++++ b/modules/services/Brightness.qml
+@@ -63,21 +63,21 @@
+         const focusedName = AxctlService.focusedMonitor.name;
+         const monitor = monitors.find(m => focusedName === m.screen.name);
+         if (monitor)
+-            monitor.setBrightness(monitor.brightness + 0.05);
++            monitor.adjustSmooth(true);
+     }
+ 
+     function decreaseBrightness(): void {
+         const focusedName = AxctlService.focusedMonitor.name;
+         const monitor = monitors.find(m => focusedName === m.screen.name);
+         if (monitor)
+-            monitor.setBrightness(monitor.brightness - 0.05);
++            monitor.adjustSmooth(false);
+     }
+ 
+     function increaseAll(): void {
+         for (let i = 0; i < monitors.length; i++) {
+             const mon = monitors[i];
+             if (mon && mon.ready)
+-                mon.setBrightness(mon.brightness + 0.05);
++                mon.adjustSmooth(true);
+         }
+     }
+ 
+@@ -85,7 +85,7 @@
+         for (let i = 0; i < monitors.length; i++) {
+             const mon = monitors[i];
+             if (mon && mon.ready)
+-                mon.setBrightness(mon.brightness - 0.05);
++                mon.adjustSmooth(false);
+         }
+     }
+ 
+@@ -248,6 +248,20 @@
+             if (monitor.ready) {
+                 root.brightnessChanged(monitor.brightness, monitor.screen);
+             }
++        }
++
++        readonly property Process smoothProc: Process {
++            onExited: monitor.silentRefresh()
++        }
++
++        function adjustSmooth(up: bool): void {
++            if (isDdc) {
++                setBrightness(brightness + (up ? 0.05 : -0.05));
++                return;
++            }
++            const sign = up ? "1%+" : "1%-";
++            smoothProc.command = ["sh", "-c", "for i in 1 2 3 4 5; do brightnessctl -q s " + sign + "; sleep 0.01; done"];
++            smoothProc.running = true;
+         }
+ 
+         function initialize() {
+@@ -512,8 +526,12 @@
+             for (let i = 0; i < targets.length; ++i) {
+                 const mon = targets[i];
+                 if (!mon || !mon.ready) continue;
+-                const target = Math.max(0.01, Math.min(1, mon.brightness + delta));
+-                mon.setBrightness(target);
++                if (!mon.isDdc && (delta === 0.05 || delta === -0.05)) {
++                    mon.adjustSmooth(delta > 0);
++                } else {
++                    const target = Math.max(0.01, Math.min(1, mon.brightness + delta));
++                    mon.setBrightness(target);
++                }
+             }
+         }
+ 

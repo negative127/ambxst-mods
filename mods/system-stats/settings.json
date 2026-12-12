@@ -1,0 +1,104 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Axenide/Ambxst/main/docs/mods/settings.schema.json",
+  "version": 1,
+  "fields": [
+    {
+      "key": "showCpu",
+      "label": "Show CPU Usage",
+      "description": "Display CPU utilization in the stats pill.",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "key": "showSwap",
+      "label": "Show Swap Usage",
+      "description": "Display Swap memory utilization in the stats pill.",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "key": "showRam",
+      "label": "Show RAM Usage",
+      "description": "Display RAM memory utilization in the stats pill.",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "key": "showValues",
+      "label": "Show Usage Numbers",
+      "description": "Show the usage percentage next to each icon. Turn off to keep only the icons (exact values stay in the hover tooltip).",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "key": "colorStyle",
+      "label": "Icon Colors",
+      "description": "How the gauges are colored. \"Wallpaper colors\" follows the matugen palette and updates instantly when the wallpaper changes.",
+      "type": "enum",
+      "default": "wallpaper",
+      "options": [
+        {
+          "label": "Wallpaper colors (primary, tertiary, secondary)",
+          "value": "wallpaper"
+        },
+        {
+          "label": "Single wallpaper accent",
+          "value": "accent"
+        },
+        {
+          "label": "Fixed hues (CPU red, RAM cyan, Swap magenta)",
+          "value": "fixed"
+        }
+      ]
+    },
+    {
+      "key": "statsOrder",
+      "label": "Stats Display Order",
+      "description": "Preset ordering of the metrics inside the pill.",
+      "type": "enum",
+      "default": "cpu,swap,ram",
+      "options": [
+        {
+          "label": "CPU, Swap, RAM (Default)",
+          "value": "cpu,swap,ram"
+        },
+        {
+          "label": "CPU, RAM, Swap",
+          "value": "cpu,ram,swap"
+        },
+        {
+          "label": "CPU, RAM",
+          "value": "cpu,ram"
+        },
+        {
+          "label": "RAM, CPU",
+          "value": "ram,cpu"
+        },
+        {
+          "label": "RAM, CPU, Swap",
+          "value": "ram,cpu,swap"
+        },
+        {
+          "label": "Custom (use field below)",
+          "value": "custom"
+        }
+      ]
+    },
+    {
+      "key": "customOrder",
+      "label": "Custom Stats Order",
+      "description": "Comma-separated stats order used when preset is set to Custom (e.g. 'cpu, swap, ram', 'cpu, ram').",
+      "type": "string",
+      "default": "cpu,swap,ram"
+    },
+    {
+      "key": "updateInterval",
+      "label": "Refresh Interval (ms)",
+      "description": "Interval in milliseconds between stat samples (500ms - 10000ms).",
+      "type": "integer",
+      "default": 2000,
+      "minimum": 500,
+      "maximum": 10000
+    }
+  ]
+}
