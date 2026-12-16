@@ -3,8 +3,8 @@
   "manifestVersion": 1,
   "id": "negative.personal-tweaks",
   "name": "Personal Tweaks",
-  "version": "1.0.0",
-  "description": "Disables the AI Assistant sidebar/binds/settings entries, hides top-bar presets/tools buttons, and lowers default notification timeout to 2000ms.",
+  "version": "1.1.0",
+  "description": "Disables the AI Assistant sidebar/binds/settings entries, hides top-bar presets/tools/layout/controls buttons, merges Bluetooth and Bluetooth battery into an expanding pill, and lowers default notification timeout to 2000ms.",
   "license": "MIT",
   "author": "negative",
   "compatibility": {
@@ -44,6 +44,26 @@
     {
       "type": "patch",
       "source": "patches/hide-tools-button.patch"
+    },
+    {
+      "type": "patch",
+      "source": "patches/hide-layout-selector.patch"
+    },
+    {
+      "type": "patch",
+      "source": "patches/hide-controls-button.patch"
+    },
+    {
+      "type": "patch",
+      "source": "patches/hide-bluetooth-battery-indicator.patch"
+    },
+    {
+      "type": "patch",
+      "source": "patches/merge-bluetooth-battery.patch"
+    },
+    {
+      "type": "patch",
+      "source": "patches/bar-pill-radii.patch"
     },
     {
       "type": "patch",

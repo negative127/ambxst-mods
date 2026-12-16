@@ -1,0 +1,222 @@
+--- a/modules/bar/BluetoothIndicator.qml
++++ b/modules/bar/BluetoothIndicator.qml
+@@ -28,15 +28,61 @@
+     readonly property string screenName: bar.screen?.name ?? ""
+     readonly property bool panelOpen: GlobalStates.bluetoothPanelVisible && GlobalStates.bluetoothPanelScreenName === root.screenName
+ 
++    readonly property var lowest: BluetoothBattery.lowest
++    property int cachedLevel: 0
++    readonly property bool showBattery: BluetoothService.enabled && BluetoothBattery.available
++    readonly property int level: lowest ? lowest.battery : cachedLevel
++    readonly property bool isConnected: BluetoothService.connected || showBattery
++
++    readonly property int expandedWidth: Math.max(36, Math.ceil(btIcon.implicitWidth + 6 + batteryLabel.implicitWidth) + 20)
++    readonly property int expandedHeight: Math.max(36, Math.ceil(btIconVert.implicitHeight + 1 + batteryLabelVert.implicitHeight) + 14)
++
++    property real animatedWidth: vertical ? 36 : (showBattery ? expandedWidth : 36)
++    property real animatedHeight: vertical ? (showBattery ? expandedHeight : 36) : 36
++
+     // Settings > Roadie, "Bluetooth in the bar".
+     visible: RoadieSettings.bluetoothWidget
+ 
+-    Layout.preferredWidth: 36
+-    Layout.preferredHeight: 36
++    Layout.preferredWidth: Math.round(animatedWidth)
++    Layout.preferredHeight: Math.round(animatedHeight)
+     Layout.fillWidth: vertical
+     Layout.fillHeight: !vertical
+ 
+-    Component.onCompleted: BluetoothService.initialize()
++    Behavior on animatedWidth {
++        enabled: Config.animDuration > 0 && !root.vertical
++        NumberAnimation {
++            duration: Config.animDuration / 2
++            easing.type: Easing.OutCubic
++        }
++    }
++
++    Behavior on animatedHeight {
++        enabled: Config.animDuration > 0 && root.vertical
++        NumberAnimation {
++            duration: Config.animDuration / 2
++            easing.type: Easing.OutCubic
++        }
++    }
++
++    function levelColor(percent: int): color {
++        if (percent <= 15)
++            return Colors.red;
++        if (percent >= 85)
++            return Colors.green;
++        const ratio = (percent - 15) / (85 - 15);
++        return Qt.rgba(Colors.red.r + (Colors.green.r - Colors.red.r) * ratio, Colors.red.g + (Colors.green.g - Colors.red.g) * ratio, Colors.red.b + (Colors.green.b - Colors.red.b) * ratio, 1);
++    }
++
++    onLowestChanged: {
++        if (lowest && lowest.battery >= 0)
++            cachedLevel = lowest.battery;
++    }
++
++    Component.onCompleted: {
++        BluetoothService.initialize();
++        if (lowest && lowest.battery >= 0)
++            cachedLevel = lowest.battery;
++    }
+ 
+     onIsHoveredChanged: {
+         BluetoothControl.buttonHovered = isHovered;
+@@ -96,27 +142,124 @@
+             }
+         }
+ 
+-        Text {
+-            anchors.centerIn: parent
+-            text: {
+-                if (!BluetoothService.enabled)
+-                    return Icons.bluetoothOff;
+-                return BluetoothService.connected ? Icons.bluetoothConnected : Icons.bluetooth;
++        Item {
++            anchors.fill: parent
++            visible: !root.vertical
++
++            Text {
++                id: btIcon
++                anchors.verticalCenter: parent.verticalCenter
++                x: root.showBattery ? 10 : Math.round((36 - implicitWidth) / 2)
++                text: {
++                    if (!BluetoothService.enabled)
++                        return Icons.bluetoothOff;
++                    return root.isConnected ? Icons.bluetoothConnected : Icons.bluetooth;
++                }
++                font.family: Icons.font
++                font.pixelSize: 18
++                // Matugen accent rather than the near-white foreground the other bar
++                // widgets default to, and muted when the adapter is off.
++                color: {
++                    if (root.panelOpen)
++                        return buttonBg.item;
++                    return BluetoothService.enabled ? Colors.primary : Colors.overSurfaceVariant;
++                }
++
++                Behavior on x {
++                    enabled: Config.animDuration > 0
++                    NumberAnimation {
++                        duration: Config.animDuration / 2
++                        easing.type: Easing.OutCubic
++                    }
++                }
++
++                Behavior on color {
++                    enabled: Config.animDuration > 0
++                    ColorAnimation {
++                        duration: Config.animDuration / 2
++                    }
++                }
+             }
+-            font.family: Icons.font
+-            font.pixelSize: 18
+-            // Matugen accent rather than the near-white foreground the other bar
+-            // widgets default to, and muted when the adapter is off.
+-            color: {
+-                if (root.panelOpen)
+-                    return buttonBg.item;
+-                return BluetoothService.enabled ? Colors.primary : Colors.overSurfaceVariant;
++
++            Text {
++                id: batteryLabel
++                anchors.verticalCenter: parent.verticalCenter
++                anchors.left: btIcon.right
++                anchors.leftMargin: 6
++                opacity: root.showBattery ? 1 : 0
++                visible: opacity > 0.01
++                text: root.level + "%"
++                font.family: Styling.defaultFont
++                font.pixelSize: Styling.fontSize(-1)
++                font.bold: true
++                color: root.panelOpen ? buttonBg.item : root.levelColor(root.level)
++
++                Behavior on opacity {
++                    enabled: Config.animDuration > 0
++                    NumberAnimation {
++                        duration: Config.animDuration / 2
++                        easing.type: Easing.OutCubic
++                    }
++                }
+             }
++        }
+ 
+-            Behavior on color {
+-                enabled: Config.animDuration > 0
+-                ColorAnimation {
+-                    duration: Config.animDuration / 2
++        Item {
++            anchors.fill: parent
++            visible: root.vertical
++
++            Text {
++                id: btIconVert
++                anchors.horizontalCenter: parent.horizontalCenter
++                y: root.showBattery ? 7 : Math.round((36 - implicitHeight) / 2)
++                text: {
++                    if (!BluetoothService.enabled)
++                        return Icons.bluetoothOff;
++                    return root.isConnected ? Icons.bluetoothConnected : Icons.bluetooth;
++                }
++                font.family: Icons.font
++                font.pixelSize: 18
++                color: {
++                    if (root.panelOpen)
++                        return buttonBg.item;
++                    return BluetoothService.enabled ? Colors.primary : Colors.overSurfaceVariant;
++                }
++
++                Behavior on y {
++                    enabled: Config.animDuration > 0
++                    NumberAnimation {
++                        duration: Config.animDuration / 2
++                        easing.type: Easing.OutCubic
++                    }
++                }
++
++                Behavior on color {
++                    enabled: Config.animDuration > 0
++                    ColorAnimation {
++                        duration: Config.animDuration / 2
++                    }
++                }
++            }
++
++            Text {
++                id: batteryLabelVert
++                anchors.horizontalCenter: parent.horizontalCenter
++                anchors.top: btIconVert.bottom
++                anchors.topMargin: 1
++                opacity: root.showBattery ? 1 : 0
++                visible: opacity > 0.01
++                text: root.level
++                font.family: Styling.defaultFont
++                font.pixelSize: Styling.fontSize(-1)
++                font.bold: true
++                color: root.panelOpen ? buttonBg.item : root.levelColor(root.level)
++
++                Behavior on opacity {
++                    enabled: Config.animDuration > 0
++                    NumberAnimation {
++                        duration: Config.animDuration / 2
++                        easing.type: Easing.OutCubic
++                    }
+                 }
+             }
+         }
+@@ -144,6 +287,11 @@
+             tooltipText: {
+                 if (!BluetoothService.enabled)
+                     return "Bluetooth: off";
++                if (BluetoothBattery.devices.length > 0) {
++                    return BluetoothBattery.devices.map(d =>
++                        d.batteryAvailable ? `${d.name}: ${d.battery}%` : `${d.name}: connected`
++                    ).join("\n");
++                }
+                 if (BluetoothService.connectedDevices > 0)
+                     return `Bluetooth: ${BluetoothService.connectedDevices} connected`;
+                 return "Bluetooth: on";

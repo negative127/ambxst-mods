@@ -1,0 +1,10 @@
+--- a/modules/bar/LayoutSelectorButton.qml
++++ b/modules/bar/LayoutSelectorButton.qml
+@@ -10,6 +10,7 @@ import qs.config
+ 
+ Item {
+     id: root
++    visible: false
+ 
+     required property var bar
+ 

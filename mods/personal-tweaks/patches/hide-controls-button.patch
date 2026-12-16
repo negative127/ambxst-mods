@@ -1,0 +1,10 @@
+--- a/modules/bar/ControlsButton.qml
++++ b/modules/bar/ControlsButton.qml
+@@ -10,6 +10,7 @@ import qs.config
+ 
+ Item {
+     id: root
++    visible: false
+ 
+     required property var bar
+ 

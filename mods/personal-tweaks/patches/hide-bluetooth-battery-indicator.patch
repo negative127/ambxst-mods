@@ -1,0 +1,11 @@
+--- a/modules/bar/BluetoothBatteryIndicator.qml
++++ b/modules/bar/BluetoothBatteryIndicator.qml
+@@ -31,7 +31,7 @@ Item {
+ 
+     property bool popupOpen: devicesPopup.isOpen
+ 
+-    visible: RoadieSettings.bluetoothWidget && BluetoothBattery.available
++    visible: false
+ 
+     Layout.preferredWidth: vertical ? 36 : buttonBg.implicitWidth
+     Layout.preferredHeight: vertical ? buttonBg.implicitHeight : 36

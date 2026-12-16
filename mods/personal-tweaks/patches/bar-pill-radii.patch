@@ -1,0 +1,31 @@
+--- a/modules/bar/BarContent.qml
++++ b/modules/bar/BarContent.qml
+@@ -1074,7 +1074,7 @@ Item {
+                                 property var screen: root.screen
+                             }
+                             startRadius: root.innerRadius
+-                            endRadius: root.innerRadius
++                            endRadius: (layoutSelectorButton.visible || root.pinButtonVisible || root.dockAtStart) ? root.innerRadius : root.outerRadius
+                         }
+ 
+                         LayoutSelectorButton {
+@@ -1388,8 +1388,8 @@ Item {
+                                         property var screen: root.screen
+                                     }
+                                     Layout.alignment: Qt.AlignHCenter
+-                                    startRadius: root.innerRadius
+-                                    endRadius: root.innerRadius
++                                    startRadius: layoutSelectorButtonVert.visible ? root.innerRadius : root.outerRadius
++                                    endRadius: (root.pinButtonVisible || root.integratedDockEnabled) ? root.innerRadius : root.outerRadius
+                                 }
+ 
+                                 // Pin button (vertical)
+@@ -1501,7 +1501,7 @@ Item {
+                             id: batteryIndicatorVert
+                             bar: root
+                             layerEnabled: root.shadowsEnabled
+-                            startRadius: root.innerRadius
++                            startRadius: (btBatteryIndicatorVert.visible || controlsButtonVert.visible) ? root.innerRadius : root.outerRadius
+                             endRadius: root.innerRadius
+                         }
+ 

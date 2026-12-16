@@ -21,6 +21,7 @@ just personal tweaks, fixes, and random stuff i made for my own [Ambxst](https:/
 - [`audio-stream-follow`](mods/audio-stream-follow): moves active streams when switching the default audio device
 - [`smooth-brightness`](mods/smooth-brightness): smoother brightness steps via `brightnessctl`
 - [`lenovo-conservation`](mods/lenovo-conservation): battery conservation mode toggle in the bar battery menu (uses `~/.local/bin/bat-save`)
+- [`zen-sync`](mods/zen-sync): syncs ambxst colors to Zen Browser's UI without modifying webpages
 
 **personal**
 - [`personal-tweaks`](mods/personal-tweaks): strips out the AI assistant sidebar/binds/settings, hides top-bar presets & tools buttons, lowers notification timeout to 2000ms

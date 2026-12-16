@@ -1,0 +1,14 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Axenide/Ambxst/main/docs/mods/settings.schema.json",
+  "version": 1,
+  "fields": [
+    {
+      "key": "profiles",
+      "label": "Zen profiles",
+      "description": "Optional comma- or newline-separated Zen profile directories. Leave empty to use the default profiles from profiles.ini.",
+      "type": "string",
+      "default": "",
+      "restartRequired": false
+    }
+  ]
+}

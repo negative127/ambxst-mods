@@ -1,0 +1,65 @@
+diff --git a/modules/theme/PywalZenGenerator.qml b/modules/theme/PywalZenGenerator.qml
+--- a/modules/theme/PywalZenGenerator.qml
++++ b/modules/theme/PywalZenGenerator.qml
+@@ -1,10 +1,29 @@
+ import QtQuick
+ import Quickshell
+ import Quickshell.Io
++import qs.modules.services
+ 
+ QtObject {
+     id: root
+ 
++    property bool _zenSyncPending: false
++
++    function syncZen() {
++        if (zenSyncProcess.running) {
++            root._zenSyncPending = true;
++            return;
++        }
++        ModsService.getSettings("negative.zen-sync", (settings, error) => {
++            const values = error ? {} : (settings?.values ?? {});
++            const command = ["python3", Quickshell.shellDir + "/scripts/zen_sync.py"];
++            for (const p of String(values.profiles ?? "").split(/[,\n]/)) {
++                if (p.trim()) command.push("--profile", p.trim());
++            }
++            zenSyncProcess.command = command;
++            zenSyncProcess.running = true;
++        });
++    }
++
+     function generate(Colors) {
+         if (!Colors) return
+ 
+@@ -61,6 +80,9 @@ QtObject {
+     property Process writerProcess: Process {
+         id: writerProcess
+         running: false
++        onExited: exitCode => {
++            if (exitCode === 0) root.syncZen();
++        }
+         stdout: StdioCollector {
+             onStreamFinished: console.log("PywalZenGenerator: Theme generated.")
+         }
+@@ -73,4 +95,21 @@ QtObject {
+             }
+         }
+     }
++
++    property Process zenSyncProcess: Process {
++        id: zenSyncProcess
++        running: false
++        stderr: StdioCollector {
++            onStreamFinished: {
++                const text = this.text.trim();
++                if (text) console.error("ZenSync Error:", text);
++            }
++        }
++        onExited: {
++            if (root._zenSyncPending) {
++                root._zenSyncPending = false;
++                root.syncZen();
++            }
++        }
++    }
+ }

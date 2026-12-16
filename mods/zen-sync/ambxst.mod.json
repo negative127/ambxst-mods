@@ -1,0 +1,37 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Axenide/Ambxst/main/docs/mods/manifest.schema.json",
+  "manifestVersion": 1,
+  "id": "negative.zen-sync",
+  "name": "Zen Browser Sync",
+  "version": "1.0.0",
+  "description": "Keeps Zen Browser UI (sidebar, toolbars, popups, find bar, and OLED/Material You colors) synced to your active Ambxst theme via a generated Zen Mod.",
+  "license": "MIT",
+  "author": "negative",
+  "compatibility": {
+    "api": 1,
+    "ambxst": ">=1.3.14 <2.0.0"
+  },
+  "dependencies": [],
+  "conflicts": [],
+  "commands": [
+    "python3"
+  ],
+  "permissions": [
+    "Writes an \"Ambxst\" mod into detected Zen Browser profiles (zen-themes.json, chrome/zen-themes/ambxst/chrome.css, chrome/zen-themes.css) whenever the Ambxst theme changes.",
+    "Optional payload/zen/install.sh installs an AutoConfig watcher into the Zen install directory (requires sudo for /opt/zen-browser-bin) so open Zen windows reload immediately without restarting."
+  ],
+  "settings": {
+    "schema": "settings.json"
+  },
+  "operations": [
+    {
+      "type": "overlay",
+      "source": "payload/scripts/zen_sync.py",
+      "target": "scripts/zen_sync.py"
+    },
+    {
+      "type": "patch",
+      "source": "patches/zen-sync.patch"
+    }
+  ]
+}
