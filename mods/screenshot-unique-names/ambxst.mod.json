@@ -1,0 +1,24 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Axenide/Ambxst/dev/docs/mods/manifest.schema.json",
+  "manifestVersion": 1,
+  "id": "negative.screenshot-unique-names",
+  "name": "Screenshot Unique Names",
+  "version": "1.0.0",
+  "description": "Passes millisecond-precision unique filenames to Ambxst screenshot captures so rapid captures never collide or overwrite each other.",
+  "license": "MIT",
+  "author": "negative",
+  "compatibility": {
+    "api": 1,
+    "ambxst": ">=1.3.0 <2.0.0"
+  },
+  "dependencies": [
+    "negative.capture-fixes"
+  ],
+  "permissions": [],
+  "operations": [
+    {
+      "type": "patch",
+      "source": "patches/screenshot-unique-names.patch"
+    }
+  ]
+}

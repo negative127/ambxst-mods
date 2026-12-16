@@ -1,0 +1,50 @@
+diff --git a/modules/services/Screenshot.qml b/modules/services/Screenshot.qml
+--- a/modules/services/Screenshot.qml
++++ b/modules/services/Screenshot.qml
+@@ -36,6 +36,7 @@
+     property var _frameQueue: []
+     property int _sessionId: 0
+     property int _pendingReleaseId: -1
++    property int _captureSeq: 0
+ 
+     property Timer freezeTimeoutTimer: Timer {
+         interval: 3000
+@@ -258,6 +259,20 @@
+                pad(d.getSeconds());
+     }
+ 
++    function _generateScreenshotFilename() {
++        var d = new Date();
++        var pad = (n, width) => String(n).padStart(width || 2, "0");
++        var ts = d.getFullYear() + "-" +
++                 pad(d.getMonth() + 1) + "-" +
++                 pad(d.getDate()) + "-" +
++                 pad(d.getHours()) + "-" +
++                 pad(d.getMinutes()) + "-" +
++                 pad(d.getSeconds()) + "-" +
++                 pad(d.getMilliseconds(), 3);
++        root._captureSeq = (root._captureSeq + 1) % 1000;
++        return "Screenshot_" + ts + "_" + pad(root._captureSeq, 3) + ".png";
++    }
++
+     function processRegion(x, y, w, h, outputName = "", originX = null, originY = null) {
+         var currentMode = root.captureMode;
+         if (root.captureMode === "lens" || root.captureMode === "ocr" || root.captureMode === "qr") {
+@@ -286,6 +301,8 @@
+         }
+         if (isLens) {
+             params.outPath = outPath;
++        } else {
++            params.filename = root._generateScreenshotFilename();
+         }
+         BackendService.call("screenshot.capture", params, (result, error) => {
+             root._onCaptureResult(result, error, currentMode, outPath);
+@@ -357,6 +374,8 @@
+         };
+         if (isLens) {
+             params.outPath = outPath;
++        } else {
++            params.filename = root._generateScreenshotFilename();
+         }
+         BackendService.call("screenshot.capture", params, (result, error) => {
+             root._onCaptureResult(result, error, currentMode, outPath);
