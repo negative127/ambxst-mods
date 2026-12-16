@@ -8,7 +8,7 @@
          if (!root.hasNavigatedFromSearch) {
              root.hasNavigatedFromSearch = true;
              if (resultsList.count > 0) {
-@@ -565,6 +566,7 @@
+@@ -565,10 +566,7 @@
      }
  
      function onUpPressed() {
@@ -16,6 +16,12 @@
          if (root.selectedIndex > 0) {
              root.selectedIndex--;
              resultsList.currentIndex = root.selectedIndex;
+-        } else if (root.selectedIndex === 0) {
+-            root.selectedIndex = -1;
+-            root.hasNavigatedFromSearch = false;
+-            resultsList.currentIndex = -1;
+         }
+     }
 @@ -579,15 +581,19 @@
          ClipboardService.list();
      }
